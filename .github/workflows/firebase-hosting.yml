@@ -14,6 +14,8 @@ jobs:
         run: |
           if [ -z "$SA" ]; then echo "::error::FIREBASE_SERVICE_ACCOUNT secret is empty"; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          if ! jq -e . "$RUNNER_TEMP/sa.json" >/dev/null 2>&1; then echo "::error::secret is not valid JSON (length ${#SA}, starts with: ${SA:0:12})"; exit 1; fi
+          echo "::notice::keys: $(jq -r 'keys|join(",")' "$RUNNER_TEMP/sa.json") type=$(jq -r .type "$RUNNER_TEMP/sa.json") project=$(jq -r .project_id "$RUNNER_TEMP/sa.json") pk_len=$(jq -r '.private_key|length' "$RUNNER_TEMP/sa.json")"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           set +e
           npx -y firebase-tools@latest deploy --only hosting --project matsuyama-trip-cc3a0 --non-interactive > out.log 2>&1
