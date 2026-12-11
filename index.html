@@ -168,7 +168,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .ovl .od{font-family:Jua,sans-serif;font-size:18px;line-height:1.2;color:var(--gr)}
 .ovl .od small{display:block;font:600 13px "Noto Sans KR",sans-serif;color:var(--mut)}
 .ovl .ot{font-weight:800}
-.ovl .op{font-size:14px;color:var(--mut);line-height:1.45}
+.ovl .op{grid-column:2;font-size:15px;color:var(--ink);line-height:1.45;list-style:none;margin:6px 0 0;padding:0}
+.ovl .op li{border:0;padding:3px 0}
+.ovl .op b{color:var(--or);font-weight:700;margin-right:4px}
+.ovl li:not(.on) .ot::after{content:" ›";color:var(--mut)}
 .fday h3{font-size:22px;margin:22px 0 2px;color:var(--gr)}
 .fi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
 .fi .meal{font-family:Jua,sans-serif;font-size:18px;color:var(--or)}
@@ -495,7 +498,7 @@ function renderInfo(){
 }
 function flightNote(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return f.out.arr?'<li><b>'+esc(f.label)+'</b> '+esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>';return f.back.dep?'<li><b>'+esc(f.label)+'</b> '+esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>'}).join("");
  return '<div class="move" style="background:var(--soft);border-color:transparent"><b>'+(i===0?"도착·합류":"출국")+'</b><ul style="margin:4px 0 0;padding-left:1.1em">'+rows+'</ul><button type="button" class="btn ghost" data-goinfo style="margin-top:6px;min-height:36px">항공편 정보 보기</button></div>'}
-function renderOv(){document.getElementById("ovList").innerHTML=DAYS.map((d,i)=>{const x=dayInfo(i),st=stepsOf(i);return '<li class="'+(i===day?"on":"")+'"><button data-ov="'+i+'"><span class="od">'+(i+1)+'일차<small>'+d.d+' ('+d.w+')</small></span><span><span class="ot">'+esc(x.title)+'</span> '+dayWx(i)+'<span class="op" style="display:block">'+st.map(s=>esc(s.title)).join(" → ")+'</span></span></button></li>'}).join("")}
+function renderOv(){document.getElementById("ovList").innerHTML=DAYS.map((d,i)=>{const x=dayInfo(i),st=stepsOf(i);return '<li class="'+(i===day?"on":"")+'"><button data-ov="'+i+'" aria-expanded="'+(i===day)+'"><span class="od">'+(i+1)+'일차<small>'+d.d+' ('+d.w+')</small></span><span><span class="ot">'+esc(x.title)+'</span> '+dayWx(i)+'</span>'+(i===day?'<ul class="op">'+(st.length?st.map(s=>'<li><b>'+esc(s.kind)+'</b> '+esc(s.title)+'</li>').join(""):'<li>일정이 비어 있어요</li>')+'</ul>':'')+'</button></li>'}).join("")}
 function renderPlan(){
  renderOv();
  const x=dayInfo(day),st=stepsOf(day);
@@ -549,7 +552,7 @@ S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk
 function tab(t){if(!["plan","wx","food","money","info","talk","pack"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
-document.getElementById("ovList").onclick=e=>{const b=e.target.closest("[data-ov]");if(!b)return;day=+b.dataset.ov;renderRoute();renderPlan();document.getElementById("planBody").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+document.getElementById("ovList").onclick=e=>{const b=e.target.closest("[data-ov]");if(!b)return;day=+b.dataset.ov;renderRoute();renderPlan()};
 {const ob=document.getElementById("ovBox");if(ls.get("mt-ov",true)===false)ob.open=false;ob.addEventListener("toggle",()=>ls.set("mt-ov",ob.open))}
 document.getElementById("route").onclick=e=>{const b=e.target.closest(".stop");if(!b)return;day=+b.dataset.d;renderRoute();renderPlan();tab("plan");if(location.hash&&location.hash!=="#plan")location.hash="plan"};
 function fxLabel(){const el=document.getElementById("fxStat");if(rateAuto){el.textContent=FX?"실시간 환율 ("+new Date(FX.t*1000).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" 기준)":"환율 불러오는 중";}else{el.innerHTML='직접 입력 중 · <button type="button" class="btn ghost" id="fxAuto" style="min-height:32px;padding:2px 10px">자동으로</button>';document.getElementById("fxAuto").onclick=()=>{rateAuto=true;ls.set("mt-rateAuto",true);if(FX){rate=FX.r;document.getElementById("rate").value=rate}fxLabel();renderMoney();loadFx()}}}
