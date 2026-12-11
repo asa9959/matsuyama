@@ -8,9 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: matsuyama-trip-cc3a0
-          channelId: live
+      - name: Deploy
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::error::FIREBASE_SERVICE_ACCOUNT secret is empty"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          set +e
+          npx -y firebase-tools@latest deploy --only hosting --project matsuyama-trip-cc3a0 --non-interactive > out.log 2>&1
+          code=$?
+          cat out.log
+          if [ $code -ne 0 ]; then grep -v '^\s*$' out.log | tail -n 12 | while IFS= read -r l; do echo "::error::$l"; done; fi
+          rm -f "$RUNNER_TEMP/sa.json"
+          exit $code
