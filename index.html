@@ -416,7 +416,7 @@ const DAYS=[
   tips:["쿠폰 무료: 가미하가 저택(500엔), 상업과 생활 박물관(200엔)","쿠폰 할인: 오즈 성 천수각","우치코자는 장기 휴관 중","매표소에서 쿠폰과 여권을 함께 보여주기"]},
  {d:"1/8",w:"금",short:"마쓰야마 성",title:"마쓰야마 시내 명소 & 쇼핑",
   move:"마쓰야마시역 → 노면전차 또는 도보 → 오카이도",
-  steps:[["관광","마쓰야마 성 (로프웨이·리프트, 천수각)","",[["마쓰야마 성","松山城 愛媛県松山市"],["로프웨이 승강장","松山城ロープウェイ 東雲口駅 松山市"]]],
+  steps:[["관광","마쓰야마 성 (로프웨이·리프트, 천수각)","",[["로프웨이 승강장","松山城ロープウェイ 東雲口駅 松山市"],["마쓰야마 성","松山城 愛媛県松山市"]]],
    ["관광","반스이소 관람","",[["반스이소","萬翠荘 愛媛県松山市"]]],
    ["쇼핑","오카이도 상점가 산책","",[["오카이도","大街道商店街 松山市"]]]],
   tips:["쿠폰 무료: 로프웨이·리프트 왕복(520엔), 천수각(520엔)","쿠폰 할인: 반스이소 입장료"]},
@@ -531,7 +531,7 @@ let mapKey="";
 let mapLegs=[];
 function legSrc(i){const E=encodeURIComponent,L=mapLegs;if(i<0)return "https://maps.google.com/maps?output=embed&hl=ko&saddr="+E(L.q[0])+"&daddr="+L.q.slice(1).map(E).join("+to:");return "https://maps.google.com/maps?output=embed&hl=ko&dirflg=r&saddr="+E(L.q[i])+"&daddr="+E(L.q[i+1])}
 function pickLeg(i){const el=document.getElementById("dayMap");el.querySelector("iframe").src=legSrc(i);el.querySelectorAll("[data-leg]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.leg===i)));el.querySelector(".lnote").textContent=i<0?"전체 경로는 장소 위치 확인용이에요. 표시되는 시간은 자동차 기준이라 참고하지 마세요.":"대중교통 기준 경로예요. 가까운 곳은 도보로 안내될 수 있어요."}
-function setMap(st){const pl=[];st.forEach(s=>maps(s.maps).forEach(m=>{if(!pl.some(p=>p[1]===m[1]))pl.push(m)}));const P=pl.slice(0,10),q=P.map(p=>/愛媛|松山|内子|大洲|〒|Ehime|Matsuyama/i.test(p[1])?p[1]:p[1]+" 愛媛県");const key=day+"|"+q.join("|");if(key===mapKey)return;mapKey=key;const el=document.getElementById("dayMap");
+function setMap(st){const pl=[];st.forEach(s=>maps(s.maps).forEach(m=>{if(!pl.some(p=>p[1]===m[1]))pl.push(m)}));const HQ="愛媛県松山市湊町5丁目2番地2号";if(day>=1&&day<=3&&pl.length&&pl[0][1]!==HQ)pl.unshift(["호텔",HQ]);const P=pl.slice(0,10),q=P.map(p=>/愛媛|松山|内子|大洲|〒|Ehime|Matsuyama/i.test(p[1])?p[1]:p[1]+" 愛媛県");const key=day+"|"+q.join("|");if(key===mapKey)return;mapKey=key;const el=document.getElementById("dayMap");
  if(!q.length){el.innerHTML="";return}
  const E=encodeURIComponent;mapLegs={q,names:P.map(p=>p[0])};
  if(q.length===1){el.innerHTML='<div class="dmap"><h3 style="font-size:22px;margin-bottom:8px">이날 동선 지도</h3><div class="box"><iframe loading="lazy" title="이날 동선 지도" src="'+esc("https://maps.google.com/maps?output=embed&hl=ko&q="+E(q[0]))+'"></iframe></div><div class="maps"><a href="'+esc(M(q[0]))+'" target="_blank" rel="noopener">구글맵 앱에서 열기</a></div></div>';return}
