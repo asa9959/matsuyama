@@ -14,8 +14,20 @@ jobs:
         run: |
           if [ -z "$SA" ]; then echo "::error::FIREBASE_SERVICE_ACCOUNT secret is empty"; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-          if ! jq -e . "$RUNNER_TEMP/sa.json" >/dev/null 2>&1; then echo "::error::secret is not valid JSON (length ${#SA}, starts with: ${SA:0:12})"; exit 1; fi
-          echo "::notice::keys: $(jq -r 'keys|join(",")' "$RUNNER_TEMP/sa.json") type=$(jq -r .type "$RUNNER_TEMP/sa.json") project=$(jq -r .project_id "$RUNNER_TEMP/sa.json") pk_len=$(jq -r '.private_key|length' "$RUNNER_TEMP/sa.json")"
+          python3 - "$RUNNER_TEMP/sa.json" <<'PY'
+          import json,sys
+          p=sys.argv[1];t=open(p,encoding='utf-8-sig').read().strip()
+          t=t.replace('\u201c','"').replace('\u201d','"')
+          try:
+              d=json.loads(t,strict=False)
+          except Exception as e:
+              print("::error::secret is not valid JSON: %s (first char %r, last char %r)"%(e,t[:1],t[-1:]));sys.exit(1)
+          need=["type","project_id","private_key","client_email"]
+          miss=[k for k in need if k not in d]
+          print("::notice::keys ok=%s missing=%s type=%s project=%s"%(not miss,miss,d.get("type"),d.get("project_id")))
+          if miss: sys.exit(1)
+          json.dump(d,open(p,"w"))
+          PY
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           set +e
           npx -y firebase-tools@latest deploy --only hosting --project matsuyama-trip-cc3a0 --non-interactive > out.log 2>&1
