@@ -414,10 +414,12 @@ body.mini-on #dayMap{top:116px}
     <div class="maps" style="margin-top:10px"><button type="button" class="btn ghost" id="sosBtn" style="width:auto;margin:0;min-height:40px;padding:6px 14px">구급차가 필요할 때 보여줄 문장</button></div>
     <p class="status">가족 개인 전화번호는 이 사이트가 링크만 있으면 누구나 볼 수 있어서 넣지 않았어요. 각자 휴대폰에 저장해 두세요.</p>
 
-    <h2 class="secth" style="margin-top:26px">백업 · 복원</h2>
-    <p class="status" style="margin-top:2px">이 기기에 하루 한 번 자동으로 백업해요 (최근 7일). 실수로 지우거나 바뀐 내용을 되살릴 때 쓰세요. 복원하면 모든 가족 화면에 반영돼요.</p>
+    <div id="bkSec" hidden>
+    <h2 class="secth" style="margin-top:26px">백업 · 복원 <small style="font-size:14px;color:var(--mut)">관리자 화면</small></h2>
+    <p class="status" style="margin-top:2px">하루 한 번 클라우드(Firebase)에 자동 백업돼요 (최근 14일). 복원하면 모든 가족 화면에 반영돼요. 이 칸은 관리자 모드를 켠 기기에서만 보여요.</p>
     <ul class="bkl" id="bkList"></ul>
-    <div class="maps" style="margin-top:8px"><button type="button" class="btn ghost" id="bkNow" style="width:auto;margin:0;min-height:40px;padding:6px 14px">지금 백업하기</button></div>
+    <div class="maps" style="margin-top:8px"><button type="button" class="btn ghost" id="bkNow" style="width:auto;margin:0;min-height:40px;padding:6px 14px">지금 백업하기</button><button type="button" class="btn ghost" id="bkOff" style="width:auto;margin:0;min-height:40px;padding:6px 14px">이 기기에서 관리자 모드 끄기</button></div>
+    </div>
   </section>
 </main>
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;width:min(92vw,460px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><span style="flex:1;font-weight:600"></span><button class="btn" style="width:auto;margin:0;min-height:40px">되돌리기</button></div>
@@ -695,32 +697,41 @@ function rainNote(i){if(!W||!W.daily)return "";const dl=W.daily,k=dl.time.indexO
 /* ---------- 비상 문장 ---------- */
 document.getElementById("sosBtn").onclick=()=>big("救急車をお願いします。","구급차를 불러 주세요.","韓国からの旅行者です。日本語があまり話せません。\n宿泊先: レフ松山市駅 by ベッセルホテルズ (089-915-8111)");
 
-/* ---------- 백업 · 복원 (이 기기) ---------- */
+/* ---------- 백업 · 복원 (클라우드: Firestore "gift" 컬렉션의 bk_ 문서) ---------- */
 const BK=["plan","food","exp","cpn","flt"];
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const snapNow=why=>({at:Date.now(),why:why||"",d:JSON.parse(JSON.stringify({plan:S.plan,food:S.food,exp:S.exp,cpn:S.cpn,flt:S.flt}))});
 const bkT=t=>{const d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-const ready=()=>!db||BK.every(c=>synced.has(c));
-function saveBk(b){let l=ls.get("mt-bk",[]);l.unshift(b);const seen=new Set(),out=[];for(const x of l){const k=x.why?"m"+x.at+x.why:dkey(x.at);if(!seen.has(k)){seen.add(k);out.push(x)}}
- ls.set("mt-bk",out.filter(x=>Date.now()-x.at<8*864e5).slice(0,12));renderBk()}
-function autoBk(){if(!ready())return;const l=ls.get("mt-bk",[]);if(l.some(x=>!x.why&&dkey(x.at)===dkey(Date.now())))return;
- const b=snapNow();if(!Object.keys(b.d.plan).length&&!Object.keys(b.d.food).length&&!b.d.exp.length&&!Object.keys(b.d.cpn).length&&!Object.keys(b.d.flt).length)return;saveBk(b)}
-function renderBk(){const l=ls.get("mt-bk",[]),el=document.getElementById("bkList");
- el.innerHTML=l.length?l.map((b,k)=>'<li><div>'+bkT(b.at)+(b.why?' · '+esc(b.why):'')+'<br><small>일정 수정 '+Object.keys(b.d.plan).length+' · 식당 '+Object.keys(b.d.food).length+' · 지출 '+b.d.exp.length+'건</small></div><button type="button" class="btn ghost" data-rs="'+k+'" style="width:auto;margin:0;min-height:38px;padding:4px 12px">이 시점으로 복원</button></li>').join(""):'<li><small>아직 백업이 없어요. 공유 데이터를 불러오면 자동으로 만들어져요.</small></li>'}
-async function restoreBk(b){
+const snapNow=why=>({at:Date.now(),why:why||"",json:JSON.stringify({plan:S.plan,food:S.food,exp:S.exp,cpn:S.cpn,flt:S.flt})});
+const ready=()=>db&&BK.every(c=>synced.has(c));
+const isAdmin=()=>ls.get("mt-admin",false)===true;
+const bkCol=()=>db.collection("gift");
+let bkCache=[];
+async function autoBk(){if(!ready())return;const ref=bkCol().doc("bk_"+dkey(Date.now()));
+ try{await db.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists)tx.set(ref,snapNow())});if(isAdmin())renderBk()}catch(e){}}
+async function renderBk(){const sec=document.getElementById("bkSec");sec.hidden=!isAdmin();if(sec.hidden)return;const el=document.getElementById("bkList");
+ if(!db){el.innerHTML='<li><small>인터넷에 연결돼야 백업을 볼 수 있어요.</small></li>';return}
+ try{const qs=await bkCol().get({source:"server"}).catch(()=>bkCol().get());const old=Date.now()-15*864e5;
+  bkCache=qs.docs.filter(d=>d.id.startsWith("bk_")).map(d=>({id:d.id,...d.data()})).filter(b=>{if(b.at<old){bkCol().doc(b.id).delete().catch(()=>{});return false}return true}).sort((x,y)=>y.at-x.at);
+ }catch(e){el.innerHTML='<li><small>백업 목록을 불러오지 못했어요.</small></li>';return}
+ el.innerHTML=bkCache.length?bkCache.map((b,k)=>{let d={plan:{},food:{},exp:[]};try{d=JSON.parse(b.json)}catch(e){}return '<li><div>'+bkT(b.at)+(b.why?' · '+esc(b.why):' · 자동')+'<br><small>일정 수정 '+Object.keys(d.plan||{}).length+' · 식당 '+Object.keys(d.food||{}).length+' · 지출 '+(d.exp||[]).length+'건</small></div><button type="button" class="btn ghost" data-rs="'+k+'" style="width:auto;margin:0;min-height:38px;padding:4px 12px">이 시점으로 복원</button></li>'}).join(""):'<li><small>아직 백업이 없어요. 공유 데이터를 불러오면 자동으로 만들어져요.</small></li>'}
+async function restoreBk(b){let D;try{D=JSON.parse(b.json)}catch(e){return}
  const ops=[];
- ["plan","food","cpn","flt"].forEach(c=>{const cur=S[c]||{},old=b.d[c]||{};new Set([...Object.keys(cur),...Object.keys(old)]).forEach(k=>{const o=old[k]??null;if(JSON.stringify(cur[k]??null)!==JSON.stringify(o))ops.push([c,k,o])})});
- const cm=Object.fromEntries(S.exp.map(x=>[x.id,x])),om=Object.fromEntries((b.d.exp||[]).map(x=>[x.id,x]));
+ ["plan","food","cpn","flt"].forEach(c=>{const cur=S[c]||{},old=D[c]||{};new Set([...Object.keys(cur),...Object.keys(old)]).forEach(k=>{const o=old[k]??null;if(JSON.stringify(cur[k]??null)!==JSON.stringify(o))ops.push([c,k,o])})});
+ const cm=Object.fromEntries(S.exp.map(x=>[x.id,x])),om=Object.fromEntries((D.exp||[]).map(x=>[x.id,x]));
  new Set([...Object.keys(cm),...Object.keys(om)]).forEach(k=>{if(JSON.stringify(cm[k]??null)!==JSON.stringify(om[k]??null))ops.push(["exp",k,om[k]??null])});
  if(!ops.length){stat("이미 그 시점과 같아요.");return}
  if(!confirm(bkT(b.at)+" 백업으로 되돌릴까요?\n바뀌는 항목 "+ops.length+"개. 가족 모두의 화면에 반영돼요.\n(지금 상태는 '복원 전' 백업으로 남겨둘게요)"))return;
- saveBk(snapNow("복원 전 상태"));for(const [c,k,v] of ops)await put(c,k,v);stat("백업 시점으로 복원했어요 ("+ops.length+"개 항목).")}
-document.getElementById("bkList").onclick=e=>{const b=e.target.closest("[data-rs]");if(!b)return;const x=ls.get("mt-bk",[])[+b.dataset.rs];if(x)restoreBk(x)};
-document.getElementById("bkNow").onclick=()=>{if(!ready()){stat("공유 데이터를 아직 불러오는 중이에요.");return}saveBk(snapNow("직접 백업"));stat("지금 상태를 이 기기에 백업했어요.")};
-renderBk();setTimeout(autoBk,8000);setInterval(autoBk,5*60*1000);
+ await bkCol().doc("bk_m"+Date.now()).set(snapNow("복원 전 상태"));for(const [c,k,v] of ops)await put(c,k,v);stat("백업 시점으로 복원했어요 ("+ops.length+"개 항목).");renderBk()}
+document.getElementById("bkList").onclick=e=>{const b=e.target.closest("[data-rs]");if(!b)return;const x=bkCache[+b.dataset.rs];if(x)restoreBk(x)};
+document.getElementById("bkNow").onclick=async()=>{if(!ready()){stat("공유 데이터를 아직 불러오는 중이에요.");return}await bkCol().doc("bk_m"+Date.now()).set(snapNow("직접 백업"));stat("지금 상태를 클라우드에 백업했어요.");renderBk()};
+document.getElementById("bkOff").onclick=()=>{ls.set("mt-admin",false);renderBk()};
+function adminHash(){if(location.hash==="#admin"){ls.set("mt-admin",true);history.replaceState(null,"",location.pathname+"#info");tab("info");renderBk();document.getElementById("bkSec").scrollIntoView()}}
+addEventListener("hashchange",adminHash);
+try{localStorage.removeItem("mt-bk")}catch(e){}
+setTimeout(()=>{autoBk();renderBk()},8000);setInterval(autoBk,10*60*1000);
 renderAll();loadWx();loadFx();fxLabel();if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(loadWx,15*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
-document.getElementById("nowW").onclick=()=>{location.hash="wx";tab("wx")};tab(location.hash.slice(1));
+document.getElementById("nowW").onclick=()=>{location.hash="wx";tab("wx")};tab(location.hash.slice(1));adminHash();renderBk();
 stat("이 기기에 저장 중");
 (()=>{try{if(!window.firebase){stat("인터넷 연결을 확인해 주세요. 지금은 이 기기에만 저장돼요.");return}
  firebase.initializeApp({apiKey:"AIzaSyDKeGpfNYvX8x2RV6uVRNP-fcqtovKL2Ek",authDomain:"matsuyama-trip-cc3a0.firebaseapp.com",projectId:"matsuyama-trip-cc3a0",storageBucket:"matsuyama-trip-cc3a0.firebasestorage.app",messagingSenderId:"404790488927",appId:"1:404790488927:web:685488a35d642dbcccd0ea"});
@@ -731,7 +742,7 @@ stat("이 기기에 저장 중");
  sub("chk",ds=>{S.chk={};ds.forEach(d=>{const v=d.data();S.chk[d.id]=v.done!=null?!!v.done:(v.by||[]).length>0})});
  sub("food",ds=>{S.food={};ds.forEach(d=>S.food[d.id]=d.data())});
  sub("plan",ds=>{S.plan={};ds.forEach(d=>S.plan[d.id]=d.data())});
- ["flt","cpn","gift"].forEach(c=>sub(c,ds=>{S[c]={};ds.forEach(d=>S[c][d.id]=d.data());renderInfo()}));
+ ["flt","cpn"].forEach(c=>sub(c,ds=>{S[c]={};ds.forEach(d=>S[c][d.id]=d.data());renderInfo()}));
  sub("items",ds=>S.items=ds.map(d=>({...d.data(),id:d.id})));
 }catch(e){stat("공유 연결에 실패해서 이 기기에만 저장돼요.")}})();
 }
