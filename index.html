@@ -236,7 +236,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
   <button class="tab" role="tab" data-t="food">식당</button>
   <button class="tab" role="tab" data-t="money">지출</button>
   <button class="tab" role="tab" data-t="info">정보</button>
-  <button class="tab" role="tab" data-t="talk">일본어</button>
 </div></nav>
 <main class="wrap">
   <section class="pane" id="plan">
@@ -370,21 +369,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
       <div class="chips" id="gSug" style="margin-top:10px"></div>
       <button class="btn">추가</button>
     </form>
-  </section>
-  <section class="pane" id="talk">
-    <p style="margin-top:0">카드를 누르면 화면 가득 크게 보여요. 점원에게 그대로 보여주세요.</p>
-    <div id="phrases"></div>
-    <h2 class="secth">온천 매너 (도고 온천)</h2>
-    <ul class="manner">
-      <li>탕에 들어가기 전에 씻는 곳에서 몸을 먼저 씻어요.</li>
-      <li>작은 수건은 탕 안에 넣지 말고 머리 위나 탕 가장자리에 둬요.</li>
-      <li>긴 머리는 묶어서 물에 닿지 않게 해요.</li>
-      <li>수영복은 입지 않아요. 탕 안에서는 조용히.</li>
-      <li>탈의실에 들어가기 전에 몸의 물기를 닦아요.</li>
-      <li>쿠폰 무료 입욕권은 별관 아스카노유 1층 전용이에요. 본관은 현장에서 따로 발권.</li>
-    </ul>
-    <h2 class="secth" style="margin-top:22px">긴급 번호 (일본)</h2>
-    <p style="margin:6px 0">구급차·화재 <b class="money">119</b> · 경찰 <b class="money">110</b></p>
   </section>
 </main>
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;width:min(92vw,460px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><span style="flex:1;font-weight:600"></span><button class="btn" style="width:auto;margin:0;min-height:40px">되돌리기</button></div>
@@ -566,7 +550,7 @@ function renderMoney(){
  const cm=Math.max(1,...Object.values(cats));document.getElementById("catBars").innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(c=>'<b>'+esc(c[0])+'</b><div class="bar"><i style="width:'+(c[1]/cm*100)+'%"></i></div><span class="money">'+yen(c[1])+'</span>').join("");
  document.getElementById("elist").innerHTML=ex.length?ex.map(e=>'<li><div><div style="font-weight:700">'+esc(e.desc)+'</div><div class="m">'+esc(e.cat)+'</div></div><div style="text-align:right"><div class="money" style="font-weight:800">'+yen(+e.amt||0)+'</div><div class="m money">'+won(+e.amt||0)+'</div></div><div class="ed" style="margin:0;flex-direction:column"><button class="btn ghost" data-eed="'+esc(e.id)+'">수정</button><button class="btn ghost" data-del="'+esc(e.id)+'">삭제</button></div></li>').join(""):'<li class="empty">첫 지출을 추가해 보세요. 쓴 돈이 모두 합산돼요.</li>';
 }
-function renderTalk(){document.getElementById("phrases").innerHTML=PH.map(g=>'<h2 class="secth">'+g[0]+'</h2><div class="phr">'+g[1].map(p=>'<button class="pc" data-ja="'+p[1]+'" data-ko="'+p[0]+'"><div class="ko">'+p[0]+'</div><div class="ja jp">'+p[1]+'</div><div class="pr">'+p[2]+'</div></button>').join("")+'</div>').join("")}
+function renderTalk(){if(!document.getElementById("phrases"))return;document.getElementById("phrases").innerHTML=PH.map(g=>'<h2 class="secth">'+g[0]+'</h2><div class="phr">'+g[1].map(p=>'<button class="pc" data-ja="'+p[1]+'" data-ko="'+p[0]+'"><div class="ko">'+p[0]+'</div><div class="ja jp">'+p[1]+'</div><div class="pr">'+p[2]+'</div></button>').join("")+'</div>').join("")}
 function allItems(){return PACK.map(g=>[g[0],g[1].map(t=>({id:"b"+[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36),t}))]).concat([["추가한 물건",S.items.map(x=>({id:x.id,t:x.t,custom:1}))]])}
 function renderPack(){if(!document.getElementById("packList"))return;
  const g=allItems();let n=0,c=0;
@@ -586,7 +570,7 @@ async function put(col,key,val){
  renderMoney();renderPack();renderFood();renderInfo();renderRoute();renderPlan();
 }
 S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk",{})).map(([k,v])=>[k,Array.isArray(v)?v.length>0:!!v]));S.food=ls.get("mt-food",{});S.plan=ls.get("mt-plan",{});S.flt=ls.get("mt-flt",{});S.cpn=ls.get("mt-cpn",{});S.gift=ls.get("mt-gift",{});S.items=ls.get("mt-items",[]);
-function tab(t){if(!["plan","wx","food","money","info","talk"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
+function tab(t){if(!["plan","wx","food","money","info"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
 document.getElementById("planMore").onclick=e=>{const b=e.target.closest("[data-cp]");if(b){const k=b.dataset.cp;put("cpn",k,{done:!(S.cpn[k]&&S.cpn[k].done)})}};
@@ -635,7 +619,6 @@ document.getElementById("gSug").onclick=e=>{const b=e.target.closest("[data-sg]"
 document.getElementById("gform").onsubmit=e=>{e.preventDefault();const n=document.getElementById("gName").value.trim();if(!n)return;put("gift","g"+id(),{name:n,who:document.getElementById("gWho").value.trim(),done:false,at:Date.now()});document.getElementById("gName").value="";document.getElementById("gWho").value=""};
 const show=document.getElementById("show");
 const big=(ja,ko,sub)=>{document.getElementById("sJa").textContent=ja;document.getElementById("sKo").textContent=ko;document.getElementById("sSub").textContent=sub||"";show.hidden=false};
-document.getElementById("phrases").onclick=e=>{const b=e.target.closest(".pc");if(b)big(b.dataset.ja,b.dataset.ko)};
 document.getElementById("taxiBtn").onclick=()=>big("このホテルまでお願いします。","이 호텔까지 가 주세요.","レフ松山市駅 by ベッセルホテルズ\n愛媛県松山市湊町5丁目2番地2号\nTEL 089-915-8111");
 show.onclick=()=>show.hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")show.hidden=true});
 renderAll();loadWx();loadFx();fxLabel();if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
