@@ -120,6 +120,24 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .secth{font-size:24px;margin:8px 0 2px}
 .show{position:fixed;inset:0;z-index:20;background:var(--or);color:var(--orInk);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;cursor:pointer}
 .show[hidden],#toast[hidden],#eCancel[hidden]{display:none!important}
+.nextB{display:flex;gap:10px;align-items:flex-start;width:100%;margin:14px 0 4px;padding:10px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.38);color:var(--orInk);font:500 15px/1.4 "Noto Sans KR",sans-serif;text-align:left;cursor:pointer}
+.nextB[hidden]{display:none}
+.nextB .nb1{font-weight:800;font-size:17px}
+.nextB .nb2{font-size:14px;opacity:.85;margin-top:2px}
+.nextB .when{display:inline-block;background:var(--orInk);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:800;margin-left:4px;vertical-align:1px}
+.nextB.urgent{background:#b3261e;color:#fff}
+.nextB.urgent .when{background:#fff;color:#b3261e}
+@media (prefers-reduced-motion:no-preference){.nextB.urgent{animation:nbp 1.6s ease-in-out infinite}@keyframes nbp{50%{box-shadow:0 0 0 5px rgba(179,38,30,.3)}}}
+.rainB{display:flex;align-items:center;gap:8px;margin:6px 0 4px;padding:8px 12px;border-radius:12px;background:light-dark(#e6f0fb,#18263a);color:light-dark(#123a66,#a9cdf5);font-size:15px}
+.rainB svg{width:22px;height:22px;flex:0 0 auto}
+.sos{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.sos li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.sos li small{display:block;color:var(--mut);font-size:13px}
+.sos a{flex:0 0 auto;font-weight:800;font-size:17px;color:var(--gr);text-decoration:none;border:1.5px solid currentColor;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.sos .em a{font-size:22px;color:#b3261e}
+.bkl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.bkl li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.bkl li small{color:var(--mut)}
 .show .sub{white-space:pre-line}
 .show .ja{font-size:clamp(32px,9vw,64px);font-weight:700;line-height:1.3}
 .show .ko{font-size:18px;font-weight:700;margin-top:18px}
@@ -251,6 +269,7 @@ body.mini-on #dayMap{top:116px}
       <div><h1 class="sr">마쓰야마 가족여행</h1><button class="nowW" id="nowW" hidden></button></div>
       <div class="dday" id="dday"></div>
     </div>
+    <button type="button" class="nextB" id="nextB" hidden></button>
     <div class="route" id="route"></div>
   </div>
 </header>
@@ -383,6 +402,22 @@ body.mini-on #dayMap{top:116px}
     </div>
 
 
+      <h2 class="secth" style="margin-top:26px">비상 연락처</h2>
+    <ul class="sos">
+      <li class="em"><div><b>구급차 · 화재</b><small>일본 전역, 무료</small></div><a href="tel:119">119</a></li>
+      <li class="em"><div><b>경찰</b><small>일본 전역, 무료</small></div><a href="tel:110">110</a></li>
+      <li><div><b>호텔 (REF 마쓰야마시역)</b><small>프런트</small></div><a href="tel:+81899158111">089-915-8111</a></li>
+      <li><div><b>주히로시마 대한민국 총영사관</b><small>에히메현 관할 · 여권 분실, 사건·사고 · 広島市南区翠5-9-17</small></div><a href="tel:+81825052100">082-505-2100</a></li>
+      <li><div><b>외교부 영사콜센터</b><small>24시간 · 한국어</small></div><a href="tel:+82232100404">+82-2-3210-0404</a></li>
+      <li><div><b>Japan Visitor Hotline (JNTO)</b><small>24시간 관광객 안내 · 한국어 가능</small></div><a href="tel:+815038162787">050-3816-2787</a></li>
+    </ul>
+    <div class="maps" style="margin-top:10px"><button type="button" class="btn ghost" id="sosBtn" style="width:auto;margin:0;min-height:40px;padding:6px 14px">구급차가 필요할 때 보여줄 문장</button></div>
+    <p class="status">가족 개인 전화번호는 이 사이트가 링크만 있으면 누구나 볼 수 있어서 넣지 않았어요. 각자 휴대폰에 저장해 두세요.</p>
+
+    <h2 class="secth" style="margin-top:26px">백업 · 복원</h2>
+    <p class="status" style="margin-top:2px">이 기기에 하루 한 번 자동으로 백업해요 (최근 7일). 실수로 지우거나 바뀐 내용을 되살릴 때 쓰세요. 복원하면 모든 가족 화면에 반영돼요.</p>
+    <ul class="bkl" id="bkList"></ul>
+    <div class="maps" style="margin-top:8px"><button type="button" class="btn ghost" id="bkNow" style="width:auto;margin:0;min-height:40px;padding:6px 14px">지금 백업하기</button></div>
   </section>
 </main>
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;width:min(92vw,460px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><span style="flex:1;font-weight:600"></span><button class="btn" style="width:auto;margin:0;min-height:40px">되돌리기</button></div>
@@ -448,7 +483,7 @@ const PACK=[["서류·돈",["여권 (쿠폰북·셔틀·면세에 필요)","항�
  ["온천·세면",["작은 수건 (온천용)","머리끈","칫솔·치약","스킨·로션","립밤·핸드크림"]],
  ["전자기기",["휴대폰 충전기","보조배터리","돼지코 (일본 A타입 11자 플러그)"]],
  ["기타",["상비약 (소화제·진통제·감기약)","개인 복용약","장바구니·기념품용 가방","우산 (접이식)","물티슈"]]];
-let db=null,me=null,rate=900;
+let db=null,me=null,rate=900,synced=new Set();
 const S={exp:[],chk:{},items:[],food:{},plan:{},flt:{},cpn:{},gift:{}};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -529,7 +564,7 @@ function setMap(st){const pl=[];st.forEach(s=>maps(s.maps).forEach(m=>{if(!pl.so
  el.querySelector(".chips").onclick=e=>{const b=e.target.closest("[data-leg]");if(b)pickLeg(+b.dataset.leg)};pickLeg(0)}
 function renderPlan(){
  const x=dayInfo(day),st=sortT(stepsOf(day));
- document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">'+dayWx(day)+'1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+
+ document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">'+dayWx(day)+'1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+rainNote(day)+
  '<div class="row" style="margin-top:8px"><button class="btn ghost" id="pToggle" style="flex:0 0 auto;min-height:40px">'+(pEdit?"수정 완료":"일정 수정")+'</button>'+(pEdit?'<button class="btn ghost" id="pAdd" style="flex:0 0 auto;min-height:40px">항목 추가</button><button class="btn ghost" id="dEdit" style="flex:0 0 auto;min-height:40px">제목·이동·알아두기 수정</button>':'')+'</div>'+
  flightNote(day)+'<ol class="tl'+(st.some(v=>v.time)?'':' nt')+'">'+(st.length?st.map((s,k)=>{const mp=maps(s.maps);const ml=mp.length===1?'<a class="mlink" href="'+esc(M(mp[0][1]))+'" target="_blank" rel="noopener">지도</a>':mp.length>1?'<details class="mp"><summary>지도 '+mp.length+'곳</summary><div class="maps">'+mp.map(m=>'<a href="'+esc(M(m[1]))+'" target="_blank" rel="noopener">'+esc(m[0])+'</a>').join("")+'</div></details>':'';
   return '<li><div class="tt">'+esc(s.time||"")+'</div><div class="rail"><i></i></div><div class="c"><span class="k">'+esc(s.kind)+'</span><span class="t">'+esc(s.title)+'</span>'+ml+(s.note?'<div class="n">'+esc(s.note)+'</div>':"")+
@@ -538,7 +573,7 @@ function renderPlan(){
  const cpBox=dc.length?'<div class="panel" style="margin-top:18px"><h3 style="font-size:22px">이날 쓸 쿠폰북 · '+dc.length+'개</h3><p class="status" style="margin:2px 0 4px">'+(day===0?'공항 1층 인포메이션에서 여권을 보여주고 1인 1세트 받기. ':'')+'매표소에서 쿠폰과 여권을 함께 보여주세요.</p>'+dc.map(c=>{const d=!!(S.cpn[c[0]]&&S.cpn[c[0]].done);return '<div class="cp'+(d?" done":"")+'"><button class="ck" data-cp="'+c[0]+'" aria-pressed="'+d+'" aria-label="'+c[1]+' 사용">✓</button><span class="t">'+c[1]+'</span><span class="v">'+(c[2]?'무료 · 1인 '+yen(c[2]):'할인')+'</span></div>'}).join("")+'<div class="prog" style="margin-top:10px"><div>전체 사용 '+used.length+' / '+CPN.length+'</div><div>아낀 돈 <span class="money">'+yen(sv)+'</span> <span class="krw">/ '+yen(all)+' (4인)</span></div></div>'+(day===1?'<p class="status">우치코자는 장기 휴관 중이에요.</p>':'')+'</div>':'';
  document.getElementById("planMore").innerHTML=cpBox+(x.move?'<details class="fold" data-f="move"'+(foldOpen.move?" open":"")+'><summary>이동 경로</summary><div>'+esc(x.move)+'</div></details>':'')+
  (x.tips.length?'<details class="fold" data-f="tips"'+(foldOpen.tips?" open":"")+'><summary>알아두기 · '+x.tips.length+'개</summary><ul>'+x.tips.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></details>':'');
- setMap(st);
+ setMap(st);renderNext();
 }
 function openP(s){pId=s?s.id:null;const g=k=>document.getElementById(k);document.getElementById("dform").hidden=true;g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:day;g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind:"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pform").hidden=false;g("pform").scrollIntoView({block:"nearest"});g("pText").focus()}
 function openD(){const x=dayInfo(day),g=k=>document.getElementById(k);document.getElementById("pform").hidden=true;g("dTitle").value=x.title;g("dShort").value=x.short;g("dMove").value=x.move||"";g("dTips").value=x.tips.join("\n");g("dform").hidden=false;g("dform").scrollIntoView({block:"nearest"});g("dTitle").focus()}
@@ -604,6 +639,7 @@ document.getElementById("eform").onsubmit=e=>{e.preventDefault();const amt=+docu
  const x={id:old?old.id:id(),desc,amt,cat:document.getElementById("eCat").value,at:old?old.at||Date.now():Date.now()};put("exp",x.id,x);
  stat((old?"수정했어요: ":"추가했어요: ")+desc+" "+yen(amt));eReset()};
 const toast=document.getElementById("toast");
+function undo(msg,fn){toast.querySelector("span").textContent=msg;toast.hidden=false;toast.querySelector("button").onclick=()=>{fn();toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,8000)}
 document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-eed]");if(ed){const x=S.exp.find(v=>v.id===ed.dataset.eed);if(!x)return;eEdit=x.id;document.getElementById("eTitle").textContent="지출 수정";document.getElementById("eSave").textContent="수정 저장";document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").value=x.desc;document.getElementById("eAmt").value=x.amt;document.getElementById("eCat").value=x.cat;document.getElementById("eform").scrollIntoView({block:"nearest"});document.getElementById("eAmt").focus();return}
  const b=e.target.closest("[data-del]");if(!b)return;const x=S.exp.find(v=>v.id===b.dataset.del);if(!x)return;if(eEdit===x.id)eReset();put("exp",x.id,null);
  toast.querySelector("span").textContent="삭제했어요: "+x.desc+" "+yen(+x.amt||0);toast.hidden=false;toast.querySelector("button").onclick=()=>{put("exp",x.id,{...x});toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,7000)};
@@ -611,14 +647,14 @@ document.getElementById("fDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'"
 document.getElementById("fNew").onclick=()=>openF(null);
 document.getElementById("fCancel").onclick=()=>{document.getElementById("fform").hidden=true};
 document.getElementById("fform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("fName"))return;const v={day:+g("fDay"),meal:g("fMeal"),name:g("fName"),note:g("fNote"),map:g("fMap")};put("food",fEdit||"u"+id(),v);document.getElementById("fform").hidden=true};
-document.getElementById("foodList").onclick=e=>{const a=e.target.closest("[data-fe]"),d=e.target.closest("[data-fd]");if(a){openF(foods().find(f=>f.id===a.dataset.fe))}if(d){const f=foods().find(x=>x.id===d.dataset.fd);if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",d.dataset.fd,null)}};
+document.getElementById("foodList").onclick=e=>{const a=e.target.closest("[data-fe]"),d=e.target.closest("[data-fd]");if(a){openF(foods().find(f=>f.id===a.dataset.fe))}if(d){const k=d.dataset.fd,f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(JSON.stringify(S.food[k])):null;if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",k,null);undo("삭제했어요: "+(f?f.name:"식당"),()=>put("food",k,prev))}};
 document.getElementById("pDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.querySelectorAll(".pcancel").forEach(b=>b.onclick=()=>{b.closest("form").hidden=true});
 document.getElementById("planBody").onclick=e=>{const t=e.target.closest("button");if(!t)return;if(t.hasAttribute("data-goinfo")){location.hash="info";tab("info");return}const st=sortT(stepsOf(day)),f=k=>st.find(x=>x.id===t.dataset[k]);
  if(t.id==="pToggle"){pEdit=!pEdit;if(!pEdit){document.getElementById("pform").hidden=true;document.getElementById("dform").hidden=true}renderPlan()}
  else if(t.id==="pAdd")openP(null);else if(t.id==="dEdit")openD();
  else if(t.dataset.pe)openP(f("pe"));
- else if(t.dataset.pd){const s=f("pd");if(STEPS.some(x=>x.id===s.id))put("plan",s.id,{...plain(s),del:true});else put("plan",s.id,null)}
+ else if(t.dataset.pd){const s=f("pd"),prev=S.plan[s.id]?JSON.parse(JSON.stringify(S.plan[s.id])):null;if(STEPS.some(x=>x.id===s.id))put("plan",s.id,{...plain(s),del:true});else put("plan",s.id,null);undo("삭제했어요: "+s.title,()=>put("plan",s.id,prev))}
  else if(t.dataset.pu||t.dataset.pw){const i=st.findIndex(x=>x.id===(t.dataset.pu||t.dataset.pw)),j=t.dataset.pu?i-1:i+1;if(!st[j])return;const o=st.slice();[o[i],o[j]]=[o[j],o[i]];o.forEach((x,k)=>{if(+x.ord!==k||x.id===o[i].id||x.id===o[j].id){x.ord=k;put("plan",x.id,plain(x))}})}};
 document.getElementById("pform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("pText"))return;const d=+g("pDay");const old=pId?[...Array(5).keys()].flatMap(stepsOf).find(x=>x.id===pId):null;
  const ord=old&&+old.day===d?old.ord:Math.max(-1,...stepsOf(d).map(x=>+x.ord||0))+1;put("plan",pId||"p"+id(),{day:d,ord,time:document.getElementById("pTime").value,kind:g("pKind")||"일정",title:g("pText"),note:g("pNote"),maps:document.getElementById("pMaps").value.trim()});document.getElementById("pform").hidden=true};
@@ -631,6 +667,57 @@ const show=document.getElementById("show");
 const big=(ja,ko,sub)=>{document.getElementById("sJa").textContent=ja;document.getElementById("sKo").textContent=ko;document.getElementById("sSub").textContent=sub||"";show.hidden=false};
 document.getElementById("taxiBtn").onclick=()=>big("このホテルまでお願いします。","이 호텔까지 가 주세요.","レフ松山市駅 by ベッセルホテルズ\n愛媛県松山市湊町5丁目2番地2号\nTEL 089-915-8111");
 show.onclick=()=>show.hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")show.hidden=true});
+/* ---------- 지금 / 다음 일정 ---------- */
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+const tripIdx=()=>{const i=Math.round((today()-start)/864e5);return i>=0&&i<5?i:-1};
+function events(i){const ev=[];sortT(stepsOf(i)).forEach(s=>{if(/^\d\d:\d\d$/.test(s.time||""))ev.push({t:s.time,txt:s.title,k:0})});
+ ["incheon","kimhae"].forEach(k=>{const f=flt(k),who=f.from+" 출발팀";
+  if(i===0){if(f.out.arr)ev.push({t:f.out.arr,txt:who+" "+(f.out.no?f.out.no+" ":"")+"마쓰야마공항 도착",k:1});const r=runIn(k,f);if(r)ev.push({t:r[1][0],txt:who+" 공항 무료 셔틀 출발 → 시역 "+r[1][2]+" 도착",k:1})}
+  if(i===4){const r=runOut(k,f);if(r){ev.push({t:tm(r[1][4],-15),txt:who+" 마쓰야마시역 셔틀 정류장으로 ("+r[1][4]+" 탑승)",k:1});ev.push({t:r[1][4],txt:who+" 마쓰야마시역 셔틀 탑승 → 공항 "+r[1][6],k:1})}if(f.back.dep)ev.push({t:f.back.dep,txt:who+" "+(f.back.no?f.back.no+" ":"")+"출발",k:1})}});
+ return ev.sort((a,b)=>mins(a.t)-mins(b.t))}
+const until=d=>d<=0?"지금":d<60?d+"분 후":Math.floor(d/60)+"시간"+(d%60?" "+d%60+"분":"")+" 후";
+function renderNext(){const el=document.getElementById("nextB"),i=tripIdx();if(i<0){el.hidden=true;return}
+ const n=new Date(),now=n.getHours()*60+n.getMinutes(),ev=events(i),nx=ev.filter(e=>mins(e.t)>=now);el.dataset.d=i;
+ if(!nx.length){const tm2=i<4?events(i+1)[0]:null;el.className="nextB";el.innerHTML='<div><div class="nb1">오늘 일정 끝 · 푹 쉬세요</div>'+(tm2?'<div class="nb2">내일 첫 일정 '+tm2.t+' '+esc(tm2.txt)+'</div>':'')+'</div>';el.dataset.d=i<4?i+1:i;el.hidden=false;return}
+ const t0=nx[0].t,first=nx.filter(e=>e.t===t0),rest=nx.find(e=>e.t!==t0),d=mins(t0)-now,urg=first.some(e=>e.k)&&d<=60;
+ el.className="nextB"+(urg?" urgent":"");
+ el.innerHTML='<div><div class="nb1">'+(urg?"곧 출발 · ":"다음 일정 · ")+t0+'<span class="when">'+until(d)+'</span></div><div class="nb1" style="font-size:16px;font-weight:700">'+first.map(e=>esc(e.txt)).join("<br>")+'</div>'+(rest?'<div class="nb2">그다음 '+rest.t+' '+esc(rest.txt)+'</div>':'')+'</div>';
+ el.hidden=false}
+document.getElementById("nextB").onclick=e=>{day=+e.currentTarget.dataset.d||0;renderRoute();renderPlan();location.hash="plan";tab("plan")};
+setInterval(renderNext,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderNext()});
+
+/* ---------- 비 예보 ---------- */
+function rainNote(i){if(!W||!W.daily)return "";const dl=W.daily,k=dl.time.indexOf(tripDate(i));if(k<0)return "";
+ const p=dl.precipitation_probability_max?dl.precipitation_probability_max[k]:null,ty=WC(dl.weather_code[k])[1],snow=ty==="snow";
+ if(!(ty==="rain"||snow||ty==="storm"||(p!=null&&p>=50)))return "";
+ return '<div class="rainB" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v7a2 2 0 0 1-4 0"/></svg><span><b>'+(snow?"눈 예보 · 우산 챙기고 미끄럼 조심":"우산 챙기기")+'</b>'+(p!=null?' · '+(snow?"눈":"비")+' '+p+'%':'')+'</span></div>'}
+
+/* ---------- 비상 문장 ---------- */
+document.getElementById("sosBtn").onclick=()=>big("救急車をお願いします。","구급차를 불러 주세요.","韓国からの旅行者です。日本語があまり話せません。\n宿泊先: レフ松山市駅 by ベッセルホテルズ (089-915-8111)");
+
+/* ---------- 백업 · 복원 (이 기기) ---------- */
+const BK=["plan","food","exp","cpn","flt"];
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const snapNow=why=>({at:Date.now(),why:why||"",d:JSON.parse(JSON.stringify({plan:S.plan,food:S.food,exp:S.exp,cpn:S.cpn,flt:S.flt}))});
+const bkT=t=>{const d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const ready=()=>!db||BK.every(c=>synced.has(c));
+function saveBk(b){let l=ls.get("mt-bk",[]);l.unshift(b);const seen=new Set(),out=[];for(const x of l){const k=x.why?"m"+x.at+x.why:dkey(x.at);if(!seen.has(k)){seen.add(k);out.push(x)}}
+ ls.set("mt-bk",out.filter(x=>Date.now()-x.at<8*864e5).slice(0,12));renderBk()}
+function autoBk(){if(!ready())return;const l=ls.get("mt-bk",[]);if(l.some(x=>!x.why&&dkey(x.at)===dkey(Date.now())))return;
+ const b=snapNow();if(!Object.keys(b.d.plan).length&&!Object.keys(b.d.food).length&&!b.d.exp.length&&!Object.keys(b.d.cpn).length&&!Object.keys(b.d.flt).length)return;saveBk(b)}
+function renderBk(){const l=ls.get("mt-bk",[]),el=document.getElementById("bkList");
+ el.innerHTML=l.length?l.map((b,k)=>'<li><div>'+bkT(b.at)+(b.why?' · '+esc(b.why):'')+'<br><small>일정 수정 '+Object.keys(b.d.plan).length+' · 식당 '+Object.keys(b.d.food).length+' · 지출 '+b.d.exp.length+'건</small></div><button type="button" class="btn ghost" data-rs="'+k+'" style="width:auto;margin:0;min-height:38px;padding:4px 12px">이 시점으로 복원</button></li>').join(""):'<li><small>아직 백업이 없어요. 공유 데이터를 불러오면 자동으로 만들어져요.</small></li>'}
+async function restoreBk(b){
+ const ops=[];
+ ["plan","food","cpn","flt"].forEach(c=>{const cur=S[c]||{},old=b.d[c]||{};new Set([...Object.keys(cur),...Object.keys(old)]).forEach(k=>{const o=old[k]??null;if(JSON.stringify(cur[k]??null)!==JSON.stringify(o))ops.push([c,k,o])})});
+ const cm=Object.fromEntries(S.exp.map(x=>[x.id,x])),om=Object.fromEntries((b.d.exp||[]).map(x=>[x.id,x]));
+ new Set([...Object.keys(cm),...Object.keys(om)]).forEach(k=>{if(JSON.stringify(cm[k]??null)!==JSON.stringify(om[k]??null))ops.push(["exp",k,om[k]??null])});
+ if(!ops.length){stat("이미 그 시점과 같아요.");return}
+ if(!confirm(bkT(b.at)+" 백업으로 되돌릴까요?\n바뀌는 항목 "+ops.length+"개. 가족 모두의 화면에 반영돼요.\n(지금 상태는 '복원 전' 백업으로 남겨둘게요)"))return;
+ saveBk(snapNow("복원 전 상태"));for(const [c,k,v] of ops)await put(c,k,v);stat("백업 시점으로 복원했어요 ("+ops.length+"개 항목).")}
+document.getElementById("bkList").onclick=e=>{const b=e.target.closest("[data-rs]");if(!b)return;const x=ls.get("mt-bk",[])[+b.dataset.rs];if(x)restoreBk(x)};
+document.getElementById("bkNow").onclick=()=>{if(!ready()){stat("공유 데이터를 아직 불러오는 중이에요.");return}saveBk(snapNow("직접 백업"));stat("지금 상태를 이 기기에 백업했어요.")};
+renderBk();setTimeout(autoBk,8000);setInterval(autoBk,5*60*1000);
 renderAll();loadWx();loadFx();fxLabel();if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(loadWx,15*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
 document.getElementById("nowW").onclick=()=>{location.hash="wx";tab("wx")};tab(location.hash.slice(1));
@@ -639,7 +726,7 @@ stat("이 기기에 저장 중");
  firebase.initializeApp({apiKey:"AIzaSyDKeGpfNYvX8x2RV6uVRNP-fcqtovKL2Ek",authDomain:"matsuyama-trip-cc3a0.firebaseapp.com",projectId:"matsuyama-trip-cc3a0",storageBucket:"matsuyama-trip-cc3a0.firebasestorage.app",messagingSenderId:"404790488927",appId:"1:404790488927:web:685488a35d642dbcccd0ea"});
  db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
  stat("가족과 공유 중: 추가한 내용이 모두에게 바로 보여요.");
- const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs);renderMoney();renderPack();renderFood();renderRoute();renderPlan()},e=>stat("공유 데이터를 불러오지 못했어요: "+(e&&e.code||"오류")));
+ const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs);synced.add(col);renderMoney();renderPack();renderFood();renderRoute();renderPlan()},e=>stat("공유 데이터를 불러오지 못했어요: "+(e&&e.code||"오류")));
  sub("exp",ds=>S.exp=ds.map(d=>({...d.data(),id:d.id})));
  sub("chk",ds=>{S.chk={};ds.forEach(d=>{const v=d.data();S.chk[d.id]=v.done!=null?!!v.done:(v.by||[]).length>0})});
  sub("food",ds=>{S.food={};ds.forEach(d=>S.food[d.id]=d.data())});
