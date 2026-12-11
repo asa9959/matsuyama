@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마쓰야마 가족여행</title>
+<meta name="theme-color" content="#f07c12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="마쓰야마">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2236%22 r=%2224%22 fill=%22%23f07c12%22/%3E%3Cpath d=%22M32 12c4-8 14-8 16-6-6 2-10 6-16 6z%22 fill=%22%231f5a43%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel, warm and practical
+   IDEA the Iyotetsu tram ticket + pocket guide: five days as tram stops
+   PICTURE a tram line across the mikan-orange band, a little tram parked at the chosen day
+   COLOUR white ground, mikan orange field, castle-pine green support, deep ink
+   TYPE Jua display + Noto Sans KR text, Noto Sans JP for Japanese
+   LAYOUT orange band (title, D-day, tram line) > sticky tabs > one calm column of content; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1d1a16,#f3eee6);--mut:light-dark(#6b645b,#a9a196);--or:light-dark(#f07c12,#e9851f);--orInk:light-dark(#3a1d02,#1d1004);--gr:light-dark(#1f5a43,#7cc4a3);--card:light-dark(#fbf7f2,#1f1c17);--line:light-dark(#e8e0d5,#36312a);--soft:light-dark(#fff1e2,#2a2016)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.jp{font-family:"Noto Sans JP","Noto Sans KR",sans-serif}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding-inline:max(16px,4vw)}
+.top{background:var(--or);color:var(--orInk);padding-top:22px}
+.tophead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 16px}
+.top h1{font-size:clamp(34px,7vw,48px)}
+.top .sub{font-weight:600;margin-top:4px}
+.dday{font-family:Jua,sans-serif;font-size:clamp(28px,6vw,40px);white-space:nowrap;text-align:right;line-height:1}
+.dday small{display:block;font:600 14px "Noto Sans KR",sans-serif;margin-top:4px}
+.route{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:18px;padding:52px 0 18px}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:76px;height:6px;border-radius:3px;background:var(--orInk);opacity:.85}
+.stop{position:relative;background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px 6px;min-height:44px;border-radius:12px}
+.stop:focus-visible{outline:3px solid var(--orInk);outline-offset:2px}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--or);border:5px solid var(--orInk);position:relative;z-index:1}
+.stop b{font-family:Jua,sans-serif;font-weight:400;font-size:18px;line-height:1}
+.stop span{font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+.stop[aria-pressed=true] .dot{background:#fff;transform:scale(1.25)}
+.tram{position:absolute;top:0;width:20%;display:flex;justify-content:center;transition:left .45s cubic-bezier(.3,.7,.3,1);pointer-events:none}
+.tram svg{width:min(92px,100%);height:44px}
+@media(prefers-reduced-motion:reduce){.tram{transition:none}}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{flex:1 0 auto;background:none;border:0;border-bottom:4px solid transparent;color:var(--mut);font:700 16px "Noto Sans KR",sans-serif;padding:12px 10px;min-height:48px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--or)}
+.tab:focus-visible{outline:3px solid var(--or);outline-offset:-3px}
+main{padding-block:24px 64px}
+.pane[hidden]{display:none}
+.dayhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+.dayhead h2{font-size:clamp(28px,5vw,36px)}
+.dayhead .date{color:var(--gr);font-weight:800;white-space:nowrap}
+.move{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 6px;font-size:15px}
+.move b{color:var(--gr)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.kind{font-family:Jua,sans-serif;font-size:18px;color:var(--or);white-space:nowrap}
+.kind.eat{color:var(--gr)}
+.steps .t{font-weight:700}
+.steps .n{color:var(--mut);font-size:15px}
+.maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.maps a{font-size:14px;font-weight:600;color:var(--gr);text-decoration:none;border:1px solid color-mix(in srgb,var(--gr) 40%,transparent);border-radius:999px;padding:6px 12px;min-height:34px;display:inline-flex;align-items:center}
+.maps a:hover{background:color-mix(in srgb,var(--gr) 10%,transparent)}
+.tips{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:18px}
+.tips h3{font-size:20px;margin-bottom:6px}
+.tips ul{margin:0;padding-left:1.1em}
+.tips li{margin:4px 0}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+label{font-size:14px;font-weight:700;display:block;margin:10px 0 4px}
+input,select{font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input:focus,select:focus{outline:3px solid color-mix(in srgb,var(--or) 50%,transparent);border-color:var(--or)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 120px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gr);border-color:var(--gr);color:light-dark(#fff,#0f1d17)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn{background:var(--or);color:var(--orInk);border:0;border-radius:12px;padding:12px 18px;min-height:46px;font:800 16px "Noto Sans KR",sans-serif;cursor:pointer;width:100%;margin-top:14px}
+.btn.ghost{background:none;color:var(--mut);border:1px solid var(--line);width:auto;margin:0;padding:6px 12px;min-height:36px;font-size:14px}
+.big{font-family:Jua,sans-serif;font-size:clamp(34px,8vw,48px);line-height:1}
+.krw{color:var(--mut);font-weight:600}
+.bal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:12px}
+.bar{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--or);border-radius:6px}
+.xfer{list-style:none;padding:0;margin:8px 0 0}
+.xfer li{padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+.elist{list-style:none;margin:0;padding:0}
+.elist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.elist .m{font-size:14px;color:var(--mut)}
+.empty{color:var(--mut);padding:18px 0}
+.status{font-size:14px;color:var(--mut);margin-top:8px}
+.phr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin:10px 0 24px}
+.pc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;color:var(--ink);font:inherit}
+.pc:focus-visible{outline:3px solid var(--or)}
+.pc .ko{font-weight:800}
+.pc .ja{font-size:19px;margin:4px 0 2px}
+.pc .pr{font-size:14px;color:var(--mut)}
+.secth{font-size:24px;margin:8px 0 2px}
+.show{position:fixed;inset:0;z-index:20;background:var(--or);color:var(--orInk);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;cursor:pointer}
+.show[hidden]{display:none}
+.show .ja{font-size:clamp(32px,9vw,64px);font-weight:700;line-height:1.3}
+.show .ko{font-size:18px;font-weight:700;margin-top:18px}
+.show .x{position:absolute;top:16px;right:16px;font-weight:700}
+.manner{columns:2 260px;gap:24px;padding-left:1.1em;margin:8px 0 0}
+.manner li{margin-bottom:6px;break-inside:avoid}
+.pk h3{font-size:22px;margin:22px 0 4px}
+.pi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ck{width:32px;height:32px;border-radius:9px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:transparent;font-weight:800}
+.ck[aria-pressed=true]{background:var(--gr);border-color:var(--gr);color:light-dark(#fff,#0f1d17)}
+.ck:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.pi{grid-template-columns:auto minmax(0,1fr) auto}
+.fday h3{font-size:22px;margin:22px 0 2px;color:var(--gr)}
+.fi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.fi .meal{font-family:Jua,sans-serif;font-size:18px;color:var(--or)}
+.fi .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pi.done>.t{color:var(--mut);text-decoration:line-through}
+.prog{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 4px}
+.prog div{font-weight:700}
+.me{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.me>b{font-size:15px}
+.weather{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:8px 0 6px}
+.weather div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.weather b{font-family:Jua,sans-serif;font-size:26px;font-weight:400;display:block;line-height:1.1}
+@media(max-width:600px){.route{padding-top:48px}.stop span{font-size:12px}.steps li{grid-template-columns:1fr;gap:2px}.route::before{top:72px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="tophead">
+      <div><h1>마쓰야마 가족여행</h1><div class="sub">2027년 1월 6일 ~ 10일 · 4박 5일</div></div>
+      <div class="dday" id="dday"></div>
+    </div>
+    <div class="route" id="route"></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" data-t="plan">일정</button>
+  <button class="tab" role="tab" data-t="food">식당</button>
+  <button class="tab" role="tab" data-t="money">지출</button>
+  <button class="tab" role="tab" data-t="talk">일본어</button>
+  <button class="tab" role="tab" data-t="pack">짐 챙기기</button>
+</div></nav>
+<main class="wrap">
+  <section class="pane" id="plan"></section>
+  <section class="pane" id="food">
+    <div class="row" style="align-items:center;margin-bottom:6px"><h2 style="font-size:clamp(28px,5vw,36px);flex:1 1 auto">날짜별 식당</h2><button class="btn" id="fNew" style="flex:0 0 auto;width:auto;margin:0">식당 추가</button></div>
+    <form class="panel" id="fform" hidden autocomplete="off" style="margin:12px 0">
+      <h3 style="font-size:22px" id="fTitle">식당 추가</h3>
+      <div class="row">
+        <div><label for="fDay">날짜</label><select id="fDay"></select></div>
+        <div><label for="fMeal">식사</label><select id="fMeal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></div>
+      </div>
+      <label for="fName">식당 이름</label><input id="fName" required placeholder="예: 카도야 도고점">
+      <label for="fNote">메뉴·메모</label><input id="fNote" placeholder="예: 도미밥, 자코텐 / 예약함 / 대기 김">
+      <label for="fMap">지도 검색어 (비우면 식당 이름으로 검색)</label><input id="fMap" placeholder="예: かどや 道後店">
+      <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost" id="fCancel" style="flex:0 0 auto;min-height:46px">취소</button></div>
+    </form>
+    <div id="foodList"></div>
+    <h3 style="font-size:24px;margin-top:28px">꼭 먹어볼 것</h3>
+    <div class="chips" style="margin-top:8px"><span class="chip" style="cursor:default">타이메시 (우와지마식 회덮밥)</span><span class="chip" style="cursor:default">타이메시 (마쓰야마식 솥밥)</span><span class="chip" style="cursor:default">나베야키 우동</span><span class="chip" style="cursor:default">자코텐</span><span class="chip" style="cursor:default">고시키 소면</span><span class="chip" style="cursor:default">수도꼭지 귤 주스</span><span class="chip" style="cursor:default">봇짱 당고</span><span class="chip" style="cursor:default">기리노모리 다이후쿠</span></div>
+  </section>
+  <section class="pane" id="money">
+        <div class="grid2">
+      <div class="panel">
+        <div style="font-weight:700">지금까지 쓴 돈</div>
+        <div class="big money" id="tot">¥0</div>
+        <div class="krw money" id="totK"></div>
+        <div id="catBars" class="bal"></div>
+      </div>
+      <form class="panel" id="eform" autocomplete="off">
+        <h3 style="font-size:22px">지출 추가</h3>
+        <label for="eDesc">내용</label><input id="eDesc" placeholder="예: 카도야 저녁, 노면전차" required>
+        <div class="row">
+          <div><label for="eAmt">금액 (엔)</label><input id="eAmt" type="number" inputmode="numeric" min="1" placeholder="3200" required></div>
+          <div><label for="eCat">분류</label><select id="eCat"><option>식비</option><option>교통</option><option>입장료</option><option>쇼핑</option><option>숙박</option><option>기타</option></select></div>
+        </div>
+        <button class="btn" type="submit">추가</button>
+        <div class="status" id="dbStat"></div>
+      </form>
+    </div>
+    <div class="row" style="align-items:center;margin-top:22px">
+      <h3 style="font-size:24px;flex:1 1 auto">지출 내역</h3>
+      <div style="flex:0 1 210px"><label for="rate" style="margin:0 0 4px">환율 (100엔당 원)</label><input id="rate" type="number" inputmode="numeric" value="900"></div>
+    </div>
+        <ul class="elist" id="elist"></ul>
+    <p class="status">일정표상 교통비 예상: 4인 합계 <span class="money">¥21,760 ~ ¥31,360</span></p>
+  </section>
+  <section class="pane" id="talk">
+    <p style="margin-top:0">카드를 누르면 화면 가득 크게 보여요. 점원에게 그대로 보여주세요.</p>
+    <div id="phrases"></div>
+    <h2 class="secth">온천 매너 (도고 온천)</h2>
+    <ul class="manner">
+      <li>탕에 들어가기 전에 씻는 곳에서 몸을 먼저 씻어요.</li>
+      <li>작은 수건은 탕 안에 넣지 말고 머리 위나 탕 가장자리에 둬요.</li>
+      <li>긴 머리는 묶어서 물에 닿지 않게 해요.</li>
+      <li>수영복은 입지 않아요. 탕 안에서는 조용히.</li>
+      <li>탈의실에 들어가기 전에 몸의 물기를 닦아요.</li>
+      <li>쿠폰 무료 입욕권은 별관 아스카노유 1층 전용이에요. 본관은 현장에서 따로 발권.</li>
+    </ul>
+    <h2 class="secth" style="margin-top:22px">긴급 번호 (일본)</h2>
+    <p style="margin:6px 0">구급차·화재 <b class="money">119</b> · 경찰 <b class="money">110</b></p>
+  </section>
+  <section class="pane pk" id="pack">
+    <div class="panel" style="margin-bottom:18px"><h3 style="font-size:22px">마쓰야마 실시간 날씨</h3><p style="margin:4px 0 10px">앱 안에서는 외부 날씨 정보를 불러올 수 없어서, 바로 열리는 링크로 넣었어요.</p><div class="maps"><a href="https://www.google.com/search?q=%EB%A7%88%EC%93%B0%EC%95%BC%EB%A7%88+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">구글 날씨 (한국어)</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=380000" target="_blank" rel="noopener">일본 기상청 에히메현 예보</a></div></div>
+    <div class="weather">
+      <div><b>약 10°C</b>1월 낮 최고</div>
+      <div><b>약 2°C</b>아침·밤 최저</div>
+      <div><b>많이 걷기</b>성·거리 산책</div>
+      <div><b>온천</b>입욕 3번 이상</div>
+    </div>
+    <p class="status" style="margin-top:0">기온은 평년 기준 대략값이에요. 출발 전 일기예보를 확인하세요.</p>
+    <div class="prog" id="packProg"></div>
+    <div id="packList"></div>
+    <form class="row" id="addItem" style="margin-top:18px" autocomplete="off">
+      <input id="newItem" placeholder="빠진 물건 추가" style="flex:3 1 200px">
+      <button class="btn" style="margin:0;flex:1 1 100px">추가</button>
+    </form>
+  </section>
+</main>
+<div class="show" id="show" hidden role="dialog" aria-label="크게 보기"><span class="x">닫기</span><div class="ja jp" id="sJa"></div><div class="ko" id="sKo"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+{
+const P=["고모","고모부","사촌동생","나"];
+const M=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen=n=>"¥"+Math.round(n).toLocaleString("ko-KR");
+const DAYS=[
+ {d:"1/6",w:"수",short:"도고 온천",title:"공항 합류 · 도고 온천 저녁 산책",
+  move:"마쓰야마 공항 → 한국인 무료 셔틀 또는 공항 리무진 → 마쓰야마시역 → 노면전차 → 도고온천역",
+  steps:[["도착","마쓰야마 공항 도착, 1층 인포메이션에서 쿠폰북 받기","여권 제시, 1인 1세트",[["마쓰야마 공항","松山空港"]]],
+   ["이동","셔틀로 마쓰야마시역, 호텔 체크인","공항 ↔ 시역 약 20~25분",[["호텔","REF Matsuyama City Station by Vessel Hotels"]]],
+   ["관광","도고 온천 본관 야경, 입욕, 하이카라 거리 산책","",[["도고 온천 본관","道後温泉本館"],["아스카노유","道後温泉別館 飛鳥乃湯泉"],["하이카라 거리","道後ハイカラ通り"]]]],
+  tips:["무료 셔틀: 예약 없이 한국 여권 제시 후 선착순. 항공편 도착 약 50분~1시간 뒤 출발","만석이거나 놓치면 공항 리무진 편도 1,000엔 (IC 980엔)","쿠폰북으로 아스카노유 1층 욕탕 무료 (610엔 상당). 본관 입욕은 현장 발권","김해 출발 1명은 저녁 도착편, 연락은 각자 eSIM으로"]},
+ {d:"1/7",w:"목",short:"우치코·오즈",title:"우치코 & 오즈 기차 여행",
+  move:"숙소 → JR 마쓰야마역 → JR 특급 자유석 → 우치코역 → 이요오즈역 → JR 마쓰야마역",
+  steps:[["이동","JR 마쓰야마역에서 우치코·오즈 산책 1일 패스 구매","1인 3,600엔, 특급 자유석 이용",[["JR 마쓰야마역","JR松山駅"]]],
+   ["관광","우치코 요카이치·고코쿠 거리, 가미하가 저택","",[["요카이치·고코쿠 거리","内子 八日市護国 町並み"],["가미하가 저택","上芳我邸"]]],
+   ["관광","오즈 성, 가류 산장","",[["오즈 성","大洲城"],["가류 산장","臥龍山荘"]]]],
+  tips:["쿠폰 무료: 가미하가 저택(500엔), 상업과 생활 박물관(200엔)","쿠폰 할인: 오즈 성 천수각","우치코자는 장기 휴관 중","매표소에서 쿠폰과 여권을 함께 보여주기"]},
+ {d:"1/8",w:"금",short:"마쓰야마 성",title:"마쓰야마 시내 명소 & 쇼핑",
+  move:"마쓰야마시역 → 노면전차 또는 도보 → 오카이도",
+  steps:[["관광","마쓰야마 성 (로프웨이·리프트, 천수각)","",[["마쓰야마 성","松山城"],["로프웨이 승강장","松山城ロープウェイ"]]],
+   ["관광","반스이소 관람","",[["반스이소","萬翠荘"]]],
+   ["쇼핑","오카이도 상점가 산책","",[["오카이도","大街道商店街"]]]],
+  tips:["쿠폰 무료: 로프웨이·리프트 왕복(520엔), 천수각(520엔)","쿠폰 할인: 반스이소 입장료"]},
+ {d:"1/9",w:"토",short:"이시테지",title:"이시테지 & 도고 공원 낮 산책",
+  move:"마쓰야마시역 → 노면전차 → 도고온천역 → 이요철도 버스·도보·택시 → 이시테지 → 도고 공원 → 노면전차 복귀",
+  steps:[["관광","이시테지 경내 관람","",[["이시테지","石手寺"]]],
+   ["관광","도고 공원 산책, 무료 족욕","",[["도고 공원","道後公園"]]],
+   ["쇼핑","시내 마무리 쇼핑","기념품은 다카시마야·오카이도",[["이요테쓰 다카시마야","いよてつ髙島屋"]]]],
+  tips:["기념품: 이마바리 타월, 이치로쿠 타르트, 감귤 젤리·귤 칩, 유노하나 입욕제, 시트러스 핸드크림","마지막 날 아침이 빠듯하니 짐은 이날 밤 미리 싸두기"]},
+ {d:"1/10",w:"일",short:"귀국",title:"조식 후 출국",
+  move:"마쓰야마시역 앞 무료 셔틀 또는 리무진 → 마쓰야마 공항",
+  steps:[["출발","호텔 조식 후 체크아웃","",[]],
+   ["이동","인천 출발 3명: 오전 공항버스","",[["마쓰야마시역","伊予鉄 松山市駅"]]],
+   ["이동","김해 출발 1명: 시내에서 점심 후 오후 공항 이동","",[]]],
+  tips:["셔틀은 항공기 출발 약 2시간 10분~2시간 30분 전에 시역 앞 통과","10~15분 전부터 기다리기","남은 엔화는 공항 가기 전 편의점에서 쓰기"]}
+];
+const FOOD=[["r1",0,"저녁","카도야 도고점","우와지마식 도미밥, 자코텐","かどや 道後店"],
+ ["r2",1,"점심","시모하가테이 등 우치코 거리 식당","","下芳我邸"],
+ ["r3",1,"저녁","마쓰야마시역·긴텐가이 근처 식당","","銀天街 松山"],
+ ["r4",2,"점심","아사히","나베야키 우동 (또는 코토리)","アサヒ 鍋焼きうどん 松山"],
+ ["r5",2,"점심","코토리","나베야키 우동 (아사히 대신)","ことり 鍋焼きうどん 松山"],
+ ["r6",2,"저녁","고시키 본점","마쓰야마식 도미 솥밥, 오색 소면 (또는 모토야마)","五志喜 本店 松山"],
+ ["r7",2,"저녁","모토야마 본점","도미 솥밥 (고시키 대신)","鯛めし モトヤマ 松山"],
+ ["r8",3,"점심","아키요시 본점","도미 솥밥, 오차즈케","秋嘉 本店 松山"],
+ ["r9",3,"저녁","이요테쓰 다카시마야 식당가 또는 오카이도","","いよてつ髙島屋"],
+ ["r10",4,"아침","호텔 조식","",""],
+ ["r11",4,"점심","시내 간편 점심","김해 출발 1명","伊予鉄 松山市駅"]].map(x=>({id:x[0],day:x[1],meal:x[2],name:x[3],note:x[4],map:x[5]}));
+const MO={"아침":0,"점심":1,"간식":2,"저녁":3};
+const PH=[["식당",[["4명이에요.","4人です。","요닌 데스"],["추천 메뉴가 뭐예요?","おすすめは何ですか？","오스스메와 난데스카"],["이거 주세요.","これをください。","코레오 쿠다사이"],["앞접시 주세요.","取り皿をください。","토리자라오 쿠다사이"],["한국어 메뉴 있나요?","韓国語のメニューはありますか？","캉코쿠고노 메뉴와 아리마스카"],["계산해 주세요.","お会計お願いします。","오카이케 오네가이시마스"],["카드 되나요?","カードは使えますか？","카도와 츠카에마스카"]]],
+ ["교통",[["이 전차 도고온천역 가나요?","この電車は道後温泉駅に行きますか？","코노 덴샤와 도고온센에키니 이키마스카"],["마쓰야마시역까지 가 주세요.","松山市駅までお願いします。","마츠야마시에키마데 오네가이시마스"],["이시테지까지 가 주세요.","石手寺までお願いします。","이시테지마데 오네가이시마스"],["어른 4장 주세요.","大人4枚ください。","오토나 욘마이 쿠다사이"],["특급 자유석은 어디예요?","特急の自由席はどこですか？","톳큐노 지유세키와 도코데스카"],["우치코역에서 내려요.","内子駅で降ります。","우치코에키데 오리마스"]]],
+ ["호텔·쇼핑",[["짐 맡아 주실 수 있나요?","荷物を預かってもらえますか？","니모츠오 아즈캇테 모라에마스카"],["면세 되나요?","免税できますか？","멘제 데키마스카"],["봉투는 괜찮아요.","袋はいりません。","후쿠로와 이리마셍"],["선물용으로 포장해 주세요.","プレゼント用に包んでください。","프레젠토요니 츠츤데 쿠다사이"]]],
+ ["도움",[["도와주세요.","助けてください。","타스케테 쿠다사이"],["길을 잃었어요.","道に迷いました。","미치니 마요이마시타"],["병원은 어디예요?","病院はどこですか？","뵤인와 도코데스카"],["구급차를 불러 주세요.","救急車を呼んでください。","큐큐샤오 욘데 쿠다사이"],["한국어 하는 분 있나요?","韓国語を話せる人はいますか？","캉코쿠고오 하나세루 히토와 이마스카"]]]];
+const PACK=[["서류·돈",["여권 (쿠폰북·셔틀·면세에 필요)","항공권·호텔 예약 확인","Visit Japan Web 등록 (QR 캡처)","엔화 현금","해외결제 카드","eSIM / 유심"]],
+ ["옷",["두꺼운 외투","목도리·장갑","히트텍 같은 내복","편한 운동화","잠옷","양말 넉넉히"]],
+ ["온천·세면",["작은 수건 (온천용)","머리끈","칫솔·치약","스킨·로션","립밤·핸드크림"]],
+ ["전자기기",["휴대폰 충전기","보조배터리","돼지코 (일본 A타입 11자 플러그)"]],
+ ["기타",["상비약 (소화제·진통제·감기약)","개인 복용약","장바구니·기념품용 가방","우산 (접이식)","물티슈"]]];
+let db=null,me=null,rate=900;
+const S={exp:[],chk:{},items:[],food:{}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const start=new Date(2027,0,6);
+let day=(()=>{const n=Math.round((today()-start)/864e5);return n>=0&&n<5?n:0})();
+me=ls.get("mt-me",null);rate=ls.get("mt-rate",900);
+document.getElementById("rate").value=rate;
+{const n=Math.round((start-today())/864e5);document.getElementById("dday").innerHTML=n>0?"D-"+n+"<small>출발까지</small>":n>-5?(1-n)+"일차<small>여행 중</small>":"다녀왔어요<small>추억 정리</small>"}
+const tramSVG='<svg viewBox="0 0 92 44" aria-hidden="true"><line x1="46" y1="0" x2="58" y2="8" stroke="currentColor" stroke-width="2"/><rect x="6" y="8" width="80" height="28" rx="7" fill="#fff"/><rect x="6" y="26" width="80" height="10" rx="3" fill="#1f5a43"/><rect x="12" y="13" width="13" height="10" rx="2" fill="#bfe1f2"/><rect x="29" y="13" width="13" height="10" rx="2" fill="#bfe1f2"/><rect x="50" y="13" width="13" height="10" rx="2" fill="#bfe1f2"/><rect x="67" y="13" width="13" height="10" rx="2" fill="#bfe1f2"/><circle cx="24" cy="39" r="4" fill="currentColor"/><circle cx="68" cy="39" r="4" fill="currentColor"/></svg>';
+function renderRoute(){
+ document.getElementById("route").innerHTML='<div class="tram" style="left:'+day*20+'%">'+tramSVG+'</div>'+DAYS.map((x,i)=>'<button class="stop" data-d="'+i+'" aria-pressed="'+(i===day)+'"><span class="dot"></span><b>'+x.d+'</b><span>'+x.short+'</span></button>').join("");
+}
+function renderPlan(){
+ const x=DAYS[day];
+ document.getElementById("plan").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+x.title+'</h2><span class="date">1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+
+ '<div class="move"><b>이동</b> '+x.move+'</div><ul class="steps">'+x.steps.map(s=>'<li><div class="kind'+(/점심|저녁|아침/.test(s[0])?" eat":"")+'">'+s[0]+'</div><div><div class="t">'+s[1]+'</div>'+(s[2]?'<div class="n">'+s[2]+'</div>':"")+(s[3].length?'<div class="maps">'+s[3].map(m=>'<a href="'+M(m[1])+'" target="_blank" rel="noopener">지도: '+m[0]+'</a>').join("")+'</div>':"")+'</div></li>').join("")+'</ul>'+
+ '<div class="tips"><h3>알아두기</h3><ul>'+x.tips.map(t=>'<li>'+t+'</li>').join("")+'</ul></div>';
+}
+function foods(){const ids=new Set(FOOD.map(f=>f.id));return FOOD.map(f=>({...f,...(S.food[f.id]||{})})).concat(Object.entries(S.food).filter(([k,v])=>!ids.has(k)&&v).map(([k,v])=>({...v,id:k}))).filter(f=>f&&!f.del&&f.name)}
+function renderFood(){const fs=foods();
+ document.getElementById("foodList").innerHTML=DAYS.map((d,i)=>{const it=fs.filter(f=>+f.day===i).sort((a,b)=>(MO[a.meal]??9)-(MO[b.meal]??9));return '<div class="fday"><h3>'+(i+1)+'일차 · 1월 '+d.d.split("/")[1]+'일 ('+d.w+')</h3>'+(it.length?it.map(f=>'<div class="fi"><div class="meal">'+esc(f.meal)+'</div><div><div style="font-weight:700">'+esc(f.name)+'</div>'+(f.note?'<div class="n" style="color:var(--mut);font-size:15px">'+esc(f.note)+'</div>':'')+(f.name!=="호텔 조식"||f.map?'<div class="maps"><a href="'+esc(M(f.map||f.name+" 松山"))+'" target="_blank" rel="noopener">지도</a></div>':'')+'</div><div class="acts"><button class="btn ghost" data-fe="'+esc(f.id)+'">수정</button><button class="btn ghost" data-fd="'+esc(f.id)+'">삭제</button></div></div>').join(""):'<p class="empty" style="padding:8px 0">아직 정한 식당이 없어요.</p>')+'</div>'}).join("");
+}
+let fEdit=null;
+function openF(f){fEdit=f?f.id:null;const g=k=>document.getElementById(k);g("fTitle").textContent=f?"식당 수정":"식당 추가";g("fDay").value=f?f.day:day;g("fMeal").value=f?f.meal:"점심";g("fName").value=f?f.name:"";g("fNote").value=f?f.note||"":"";g("fMap").value=f?f.map||"":"";g("fform").hidden=false;g("fform").scrollIntoView({block:"nearest"});g("fName").focus()}
+function chips(el,sel,multi){el.innerHTML=P.map(p=>'<button type="button" class="chip" data-p="'+p+'" aria-pressed="'+sel.includes(p)+'">'+p+'</button>').join("");el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;if(!multi)el.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed",multi?String(b.getAttribute("aria-pressed")!=="true"):"true")}}
+const picked=el=>[...el.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.p);
+const won=y=>Math.round(y*rate/100).toLocaleString("ko-KR")+"원";
+function renderMoney(){
+ const ex=[...S.exp].sort((a,b)=>(b.at||0)-(a.at||0));
+ const tot=ex.reduce((s,e)=>s+(+e.amt||0),0);
+ document.getElementById("tot").textContent=yen(tot);
+ document.getElementById("totK").textContent="약 "+won(tot);
+ const cats={};ex.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+(+e.amt||0));
+ const cm=Math.max(1,...Object.values(cats));document.getElementById("catBars").innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(c=>'<b>'+esc(c[0])+'</b><div class="bar"><i style="width:'+(c[1]/cm*100)+'%"></i></div><span class="money">'+yen(c[1])+'</span>').join("");
+ document.getElementById("elist").innerHTML=ex.length?ex.map(e=>'<li><div><div style="font-weight:700">'+esc(e.desc)+'</div><div class="m">'+esc(e.cat)+'</div></div><div style="text-align:right"><div class="money" style="font-weight:800">'+yen(+e.amt||0)+'</div><div class="m money">'+won(+e.amt||0)+'</div></div><button class="btn ghost" data-del="'+esc(e.id)+'">삭제</button></li>').join(""):'<li class="empty">첫 지출을 추가해 보세요. 쓴 돈이 모두 합산돼요.</li>';
+}
+function renderTalk(){document.getElementById("phrases").innerHTML=PH.map(g=>'<h2 class="secth">'+g[0]+'</h2><div class="phr">'+g[1].map(p=>'<button class="pc" data-ja="'+p[1]+'" data-ko="'+p[0]+'"><div class="ko">'+p[0]+'</div><div class="ja jp">'+p[1]+'</div><div class="pr">'+p[2]+'</div></button>').join("")+'</div>').join("")}
+function allItems(){return PACK.map(g=>[g[0],g[1].map(t=>({id:"b"+[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36),t}))]).concat([["추가한 물건",S.items.map(x=>({id:x.id,t:x.t,custom:1}))]])}
+function renderPack(){
+ const g=allItems();let n=0,c=0;
+ document.getElementById("packList").innerHTML=g.filter(x=>x[1].length).map(x=>'<h3>'+x[0]+'</h3>'+x[1].map(it=>{const d=!!S.chk[it.id];n++;if(d)c++;return '<div class="pi'+(d?" done":"")+'"><button class="ck" data-it="'+esc(it.id)+'" aria-pressed="'+d+'" aria-label="'+esc(it.t)+' 챙김">✓</button><span class="t">'+esc(it.t)+'</span>'+(it.custom?'<button class="btn ghost" data-rm="'+esc(it.id)+'">삭제</button>':'<span></span>')+'</div>'}).join("")).join("");
+ document.getElementById("packProg").innerHTML='<div>챙긴 물건 <span class="money">'+c+' / '+n+'</span></div>';
+}
+function renderAll(){renderRoute();renderPlan();renderFood();renderMoney();renderTalk();renderPack()}
+const stat=t=>document.getElementById("dbStat").textContent=t;
+async function put(col,key,val){
+ if(db){try{if(val===null)await db.doc(col+"/"+key).delete();else await db.doc(col+"/"+key).set(val);return}catch(e){stat("공유 저장 권한이 없어 이 기기에만 저장했어요.");db=null}}
+ if(col==="exp"){S.exp=S.exp.filter(e=>e.id!==key);if(val)S.exp.push(val);ls.set("mt-exp",S.exp)}
+ if(col==="chk"){if(val)S.chk[key]=!!val.done;else delete S.chk[key];ls.set("mt-chk",S.chk)}
+ if(col==="items"){S.items=S.items.filter(e=>e.id!==key);if(val)S.items.push(val);ls.set("mt-items",S.items)}
+ if(col==="food"){S.food[key]=val;ls.set("mt-food",S.food)}
+ renderMoney();renderPack();renderFood();
+}
+S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk",{})).map(([k,v])=>[k,Array.isArray(v)?v.length>0:!!v]));S.food=ls.get("mt-food",{});S.items=ls.get("mt-items",[]);
+function tab(t){if(!["plan","food","money","talk","pack"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
+addEventListener("hashchange",()=>tab(location.hash.slice(1)));
+document.getElementById("route").onclick=e=>{const b=e.target.closest(".stop");if(!b)return;day=+b.dataset.d;renderRoute();renderPlan();tab("plan");if(location.hash&&location.hash!=="#plan")location.hash="plan"};
+document.getElementById("rate").oninput=e=>{rate=+e.target.value||900;ls.set("mt-rate",rate);renderMoney()};
+document.getElementById("eform").onsubmit=e=>{e.preventDefault();const amt=+document.getElementById("eAmt").value,desc=document.getElementById("eDesc").value.trim();
+ if(!(amt>0)||!desc)return;
+ const x={id:id(),desc,amt,cat:document.getElementById("eCat").value,at:Date.now()};put("exp",x.id,x);
+ document.getElementById("eDesc").value="";document.getElementById("eAmt").value="";stat("추가했어요: "+desc+" "+yen(amt))};
+document.getElementById("elist").onclick=e=>{const b=e.target.closest("[data-del]");if(b)put("exp",b.dataset.del,null)};
+document.getElementById("packList").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){put("items",r.dataset.rm,null);return}const b=e.target.closest(".ck");if(!b)return;const k=b.dataset.it;put("chk",k,{done:!S.chk[k]})};
+document.getElementById("addItem").onsubmit=e=>{e.preventDefault();const v=document.getElementById("newItem").value.trim();if(!v)return;const x={id:"c"+id(),t:v};put("items",x.id,x);document.getElementById("newItem").value=""};
+document.getElementById("fDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
+document.getElementById("fNew").onclick=()=>openF(null);
+document.getElementById("fCancel").onclick=()=>{document.getElementById("fform").hidden=true};
+document.getElementById("fform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("fName"))return;const v={day:+g("fDay"),meal:g("fMeal"),name:g("fName"),note:g("fNote"),map:g("fMap")};put("food",fEdit||"u"+id(),v);document.getElementById("fform").hidden=true};
+document.getElementById("foodList").onclick=e=>{const a=e.target.closest("[data-fe]"),d=e.target.closest("[data-fd]");if(a){openF(foods().find(f=>f.id===a.dataset.fe))}if(d){const f=foods().find(x=>x.id===d.dataset.fd);if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",d.dataset.fd,null)}};
+const show=document.getElementById("show");
+document.getElementById("phrases").onclick=e=>{const b=e.target.closest(".pc");if(!b)return;document.getElementById("sJa").textContent=b.dataset.ja;document.getElementById("sKo").textContent=b.dataset.ko;show.hidden=false};
+show.onclick=()=>show.hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")show.hidden=true});
+renderAll();tab(location.hash.slice(1));
+stat("이 기기에 저장 중");
+(()=>{try{if(!window.firebase){stat("인터넷 연결을 확인해 주세요. 지금은 이 기기에만 저장돼요.");return}
+ firebase.initializeApp({apiKey:"AIzaSyDKeGpfNYvX8x2RV6uVRNP-fcqtovKL2Ek",authDomain:"matsuyama-trip-cc3a0.firebaseapp.com",projectId:"matsuyama-trip-cc3a0",storageBucket:"matsuyama-trip-cc3a0.firebasestorage.app",messagingSenderId:"404790488927",appId:"1:404790488927:web:685488a35d642dbcccd0ea"});
+ db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ stat("가족과 공유 중: 추가한 내용이 모두에게 바로 보여요.");
+ const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs);renderMoney();renderPack();renderFood()},e=>stat("공유 데이터를 불러오지 못했어요: "+(e&&e.code||"오류")));
+ sub("exp",ds=>S.exp=ds.map(d=>({...d.data(),id:d.id})));
+ sub("chk",ds=>{S.chk={};ds.forEach(d=>{const v=d.data();S.chk[d.id]=v.done!=null?!!v.done:(v.by||[]).length>0})});
+ sub("food",ds=>{S.food={};ds.forEach(d=>S.food[d.id]=d.data())});
+ sub("items",ds=>S.items=ds.map(d=>({...d.data(),id:d.id})));
+}catch(e){stat("공유 연결에 실패해서 이 기기에만 저장돼요.")}})();
+}
+</script>
+</body>
+</html>
