@@ -205,7 +205,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
   <button class="tab" role="tab" data-t="money">지출</button>
   <button class="tab" role="tab" data-t="info">정보</button>
   <button class="tab" role="tab" data-t="talk">일본어</button>
-  <button class="tab" role="tab" data-t="pack">짐 챙기기</button>
 </div></nav>
 <main class="wrap">
   <section class="pane" id="plan">
@@ -355,14 +354,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
     </ul>
     <h2 class="secth" style="margin-top:22px">긴급 번호 (일본)</h2>
     <p style="margin:6px 0">구급차·화재 <b class="money">119</b> · 경찰 <b class="money">110</b></p>
-  </section>
-  <section class="pane pk" id="pack">
-    <div class="prog" id="packProg"></div>
-    <div id="packList"></div>
-    <form class="row" id="addItem" style="margin-top:18px" autocomplete="off">
-      <input id="newItem" placeholder="빠진 물건 추가" style="flex:3 1 200px">
-      <button class="btn" style="margin:0;flex:1 1 100px">추가</button>
-    </form>
   </section>
 </main>
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;width:min(92vw,460px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><span style="flex:1;font-weight:600"></span><button class="btn" style="width:auto;margin:0;min-height:40px">되돌리기</button></div>
@@ -532,7 +523,7 @@ function renderMoney(){
 }
 function renderTalk(){document.getElementById("phrases").innerHTML=PH.map(g=>'<h2 class="secth">'+g[0]+'</h2><div class="phr">'+g[1].map(p=>'<button class="pc" data-ja="'+p[1]+'" data-ko="'+p[0]+'"><div class="ko">'+p[0]+'</div><div class="ja jp">'+p[1]+'</div><div class="pr">'+p[2]+'</div></button>').join("")+'</div>').join("")}
 function allItems(){return PACK.map(g=>[g[0],g[1].map(t=>({id:"b"+[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36),t}))]).concat([["추가한 물건",S.items.map(x=>({id:x.id,t:x.t,custom:1}))]])}
-function renderPack(){
+function renderPack(){if(!document.getElementById("packList"))return;
  const g=allItems();let n=0,c=0;
  document.getElementById("packList").innerHTML=g.filter(x=>x[1].length).map(x=>'<h3>'+x[0]+'</h3>'+x[1].map(it=>{const d=!!S.chk[it.id];n++;if(d)c++;return '<div class="pi'+(d?" done":"")+'"><button class="ck" data-it="'+esc(it.id)+'" aria-pressed="'+d+'" aria-label="'+esc(it.t)+' 챙김">✓</button><span class="t">'+esc(it.t)+'</span>'+(it.custom?'<button class="btn ghost" data-rm="'+esc(it.id)+'">삭제</button>':'<span></span>')+'</div>'}).join("")).join("");
  document.getElementById("packProg").innerHTML='<div>챙긴 물건 <span class="money">'+c+' / '+n+'</span></div>';
@@ -550,7 +541,7 @@ async function put(col,key,val){
  renderMoney();renderPack();renderFood();renderInfo();renderRoute();renderPlan();
 }
 S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk",{})).map(([k,v])=>[k,Array.isArray(v)?v.length>0:!!v]));S.food=ls.get("mt-food",{});S.plan=ls.get("mt-plan",{});S.flt=ls.get("mt-flt",{});S.cpn=ls.get("mt-cpn",{});S.gift=ls.get("mt-gift",{});S.items=ls.get("mt-items",[]);
-function tab(t){if(!["plan","wx","food","money","info","talk","pack"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
+function tab(t){if(!["plan","wx","food","money","info","talk"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
 document.getElementById("ovList").onclick=e=>{const b=e.target.closest("[data-ov]");if(!b)return;day=+b.dataset.ov;renderRoute();renderPlan()};
@@ -574,8 +565,6 @@ const toast=document.getElementById("toast");
 document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-eed]");if(ed){const x=S.exp.find(v=>v.id===ed.dataset.eed);if(!x)return;eEdit=x.id;document.getElementById("eTitle").textContent="지출 수정";document.getElementById("eSave").textContent="수정 저장";document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").value=x.desc;document.getElementById("eAmt").value=x.amt;document.getElementById("eCat").value=x.cat;document.getElementById("eform").scrollIntoView({block:"nearest"});document.getElementById("eAmt").focus();return}
  const b=e.target.closest("[data-del]");if(!b)return;const x=S.exp.find(v=>v.id===b.dataset.del);if(!x)return;if(eEdit===x.id)eReset();put("exp",x.id,null);
  toast.querySelector("span").textContent="삭제했어요: "+x.desc+" "+yen(+x.amt||0);toast.hidden=false;toast.querySelector("button").onclick=()=>{put("exp",x.id,{...x});toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,7000)};
-document.getElementById("packList").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){put("items",r.dataset.rm,null);return}const b=e.target.closest(".ck");if(!b)return;const k=b.dataset.it;put("chk",k,{done:!S.chk[k]})};
-document.getElementById("addItem").onsubmit=e=>{e.preventDefault();const v=document.getElementById("newItem").value.trim();if(!v)return;const x={id:"c"+id(),t:v};put("items",x.id,x);document.getElementById("newItem").value=""};
 document.getElementById("fDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.getElementById("fNew").onclick=()=>openF(null);
 document.getElementById("fCancel").onclick=()=>{document.getElementById("fform").hidden=true};
