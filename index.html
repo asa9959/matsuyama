@@ -372,17 +372,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
     </div>
 
 
-    <h2 class="secth" style="margin-top:26px">기념품 목록</h2>
-    <div class="prog" id="giftProg"></div>
-    <div id="giftList"></div>
-    <form class="panel" id="gform" autocomplete="off" style="margin-top:12px">
-      <div class="row">
-        <div style="flex:2 1 180px"><label for="gName">살 것</label><input id="gName" required placeholder="예: 이치로쿠 타르트"></div>
-        <div><label for="gWho">누구 선물</label><input id="gWho" placeholder="예: 회사, 친구"></div>
-      </div>
-      <div class="chips" id="gSug" style="margin-top:10px"></div>
-      <button class="btn">추가</button>
-    </form>
   </section>
 </main>
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;width:min(92vw,460px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><span style="flex:1;font-weight:600"></span><button class="btn" style="width:auto;margin:0;min-height:40px">되돌리기</button></div>
@@ -510,10 +499,6 @@ function renderInfo(){
  '<div class="maps">'+[f.out.no,f.back.no].filter(Boolean).map(n=>'<a href="https://www.google.com/search?q='+encodeURIComponent(n+" 운항 정보")+'" target="_blank" rel="noopener">'+esc(n)+' 운항 상태</a>').join("")+'<button type="button" class="btn ghost" data-fl="'+k+'">'+(f.out.no?"수정":"항공편 입력")+'</button></div></div>'}).join("");
  document.getElementById("shTables").innerHTML=["jeju","busan"].map(o=>{const S2=SH[o];const tb=(title,stops,runs)=>'<div class="krw" style="font-size:15px;margin-top:10px">'+title+'</div><div class="scroll"><table class="sht"><thead><tr><th>정류장</th>'+runs.map(x=>'<th>'+x[0]+'</th>').join("")+'</tr></thead><tbody>'+stops.map((st,i)=>'<tr class="'+(st==="마쓰야마시역"?"hl":"")+'"><td>'+st+'</td>'+runs.map(x=>'<td>'+x[1][i]+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
   return '<div class="panel" style="margin-top:10px"><h3 style="font-size:20px">'+S2.name+' 셔틀</h3><div class="status" style="margin-top:2px">연계 항공편: '+S2.fl+'</div>'+tb("공항 → 시내",STOPS_IN,S2.inb)+tb("시내 → 공항",STOPS_OUT,S2.outb)+'<div class="status">분실물 문의 '+S2.tel+'. 숙소와 가까운 정류장은 마쓰야마시역(주황 줄)이에요.</div></div>'}).join("");
- const gs=Object.entries(S.gift).filter(([k,v])=>v&&v.name).map(([k,v])=>({...v,id:k})).sort((a,b)=>(a.at||0)-(b.at||0));
- document.getElementById("giftProg").innerHTML=gs.length?'<div>산 것 '+gs.filter(g=>g.done).length+' / '+gs.length+'</div>':'';
- document.getElementById("giftList").innerHTML=gs.length?gs.map(g=>'<div class="cp'+(g.done?" done":"")+'"><button class="ck" data-gf="'+esc(g.id)+'" aria-pressed="'+!!g.done+'" aria-label="'+esc(g.name)+' 샀음">✓</button><span class="t">'+esc(g.name)+(g.who?'<span class="tag">'+esc(g.who)+'</span>':'')+'</span><button class="btn ghost" data-gd="'+esc(g.id)+'">삭제</button></div>').join(""):'<p class="empty" style="padding:8px 0">아직 목록이 비어 있어요. 아래에서 추가하거나 추천을 눌러 보세요.</p>';
- document.getElementById("gSug").innerHTML=GSUG.map(x=>'<button type="button" class="chip" data-sg="'+x+'">'+x+'</button>').join("");
 }
 function flightNote(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return f.out.arr?'<li><b>'+esc(f.label)+'</b> '+esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>';return f.back.dep?'<li><b>'+esc(f.label)+'</b> '+esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>'}).join("");
  return '<details class="fold fly" data-f="fly"'+(foldOpen.fly!==false?" open":"")+'><summary>'+(i===0?"도착·합류 (항공편·셔틀)":"출국 (셔틀·항공편)")+'</summary><div><ul>'+rows+'</ul><button type="button" class="btn ghost" data-goinfo style="margin-top:8px;min-height:36px">항공편 정보 보기</button></div></details>'}
@@ -631,9 +616,6 @@ document.getElementById("flights").onclick=e=>{const b=e.target.closest("[data-f
 document.getElementById("flPick").onclick=e=>{const b=e.target.closest("[data-pk]");if(!b)return;const [w,h1,m1,h2,m2]=b.dataset.pk.split(":");const W2=w==="out"?"Out":"Back";document.getElementById("fl"+W2+"Dep").value=h1+":"+m1;document.getElementById("fl"+W2+"Arr").value=h2+":"+m2};
 document.getElementById("flform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();put("flt",flEdit,{label:g("flLabel")||FLT[flEdit].label,out:{no:g("flOutNo").toUpperCase(),dep:g("flOutDep"),arr:g("flOutArr")},back:{no:g("flBackNo").toUpperCase(),dep:g("flBackDep"),arr:g("flBackArr")}});document.getElementById("flform").hidden=true};
 document.getElementById("flform").querySelector(".pcancel").onclick=()=>{document.getElementById("flform").hidden=true};
-document.getElementById("giftList").onclick=e=>{const b=e.target.closest("[data-gf]"),d=e.target.closest("[data-gd]");if(b){const g=S.gift[b.dataset.gf];if(g)put("gift",b.dataset.gf,{...g,done:!g.done})}if(d)put("gift",d.dataset.gd,null)};
-document.getElementById("gSug").onclick=e=>{const b=e.target.closest("[data-sg]");if(b){document.getElementById("gName").value=b.dataset.sg;document.getElementById("gWho").focus()}};
-document.getElementById("gform").onsubmit=e=>{e.preventDefault();const n=document.getElementById("gName").value.trim();if(!n)return;put("gift","g"+id(),{name:n,who:document.getElementById("gWho").value.trim(),done:false,at:Date.now()});document.getElementById("gName").value="";document.getElementById("gWho").value=""};
 const show=document.getElementById("show");
 const big=(ja,ko,sub)=>{document.getElementById("sJa").textContent=ja;document.getElementById("sKo").textContent=ko;document.getElementById("sSub").textContent=sub||"";show.hidden=false};
 document.getElementById("taxiBtn").onclick=()=>big("このホテルまでお願いします。","이 호텔까지 가 주세요.","レフ松山市駅 by ベッセルホテルズ\n愛媛県松山市湊町5丁目2番地2号\nTEL 089-915-8111");
