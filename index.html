@@ -116,6 +116,28 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .ck:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .pi{grid-template-columns:auto minmax(0,1fr) auto}
 .ed{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nowW{margin-top:10px;background:rgba(255,255,255,.35);border:0;border-radius:999px;padding:6px 14px 6px 8px;min-height:40px;display:inline-flex;align-items:center;gap:6px;font:700 15px "Noto Sans KR",sans-serif;color:var(--orInk);cursor:pointer}
+.nowW[hidden]{display:none}
+.nowW svg{width:26px;height:26px}
+.wnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.wnow svg{width:84px;height:84px}
+.wnow .tmp{font-family:Jua,sans-serif;font-size:clamp(48px,11vw,64px);line-height:1}
+.wmeta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mut);font-weight:600;font-size:15px;margin-top:6px}
+.hours{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:14px;scroll-snap-type:x mandatory}
+.hours div{flex:0 0 64px;scroll-snap-align:start;background:var(--soft);border-radius:12px;padding:8px 4px;text-align:center;font-size:14px;font-weight:600}
+.hours svg{width:30px;height:30px;display:block;margin:2px auto}
+.hours .pp{color:#2a7bd1;font-size:13px}
+.days{list-style:none;margin:8px 0 0;padding:0}
+.days li{display:grid;grid-template-columns:5.6em 32px minmax(0,1fr) 3.4em 4.6em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.days li.trip{background:var(--soft);border-radius:10px;padding-inline:8px;border-color:transparent;margin:2px -8px}
+.days svg{width:30px;height:30px}
+.days .rng{position:relative;height:8px;border-radius:4px;background:var(--line)}
+.days .rng i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#6fb3e6,var(--or))}
+.days .pp{color:#2a7bd1;text-align:right;white-space:nowrap}
+.days .tt{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.dwx{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--ink);background:var(--soft);border-radius:999px;padding:2px 10px 2px 4px;white-space:nowrap}
+.dwx svg{width:24px;height:24px}
+@media(max-width:600px){.days li{grid-template-columns:4.8em 28px minmax(0,1fr) 3.4em;font-size:14px}.days .rng{display:none}}
 .fday h3{font-size:22px;margin:22px 0 2px;color:var(--gr)}
 .fi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
 .fi .meal{font-family:Jua,sans-serif;font-size:18px;color:var(--or)}
@@ -135,7 +157,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 <header class="top">
   <div class="wrap">
     <div class="tophead">
-      <div><h1>마쓰야마 가족여행</h1><div class="sub">2027년 1월 6일 ~ 10일 · 4박 5일</div></div>
+      <div><h1>마쓰야마 가족여행</h1><div class="sub">2027년 1월 6일 ~ 10일 · 4박 5일</div><button class="nowW" id="nowW" hidden></button></div>
       <div class="dday" id="dday"></div>
     </div>
     <div class="route" id="route"></div>
@@ -143,6 +165,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 </header>
 <nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-t="plan">일정</button>
+  <button class="tab" role="tab" data-t="wx">날씨</button>
   <button class="tab" role="tab" data-t="food">식당</button>
   <button class="tab" role="tab" data-t="money">지출</button>
   <button class="tab" role="tab" data-t="talk">일본어</button>
@@ -173,6 +196,19 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
       <label for="dTips">알아두기 (한 줄에 하나)</label><textarea id="dTips" rows="5"></textarea>
       <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost pcancel" style="flex:0 0 auto;min-height:46px">취소</button></div>
     </form>
+  </section>
+  <section class="pane" id="wx">
+    <div id="wxBody"><p class="status">날씨를 불러오는 중이에요…</p></div>
+    <h3 style="font-size:22px;margin-top:26px">1월 마쓰야마 평년 날씨</h3>
+    <div class="weather">
+      <div><b>약 10°C</b>1월 낮 최고</div>
+      <div><b>약 2°C</b>아침·밤 최저</div>
+      <div><b>많이 걷기</b>성·거리 산책</div>
+      <div><b>온천</b>입욕 3번 이상</div>
+    </div>
+    <p class="status" style="margin-top:0">평년 기준 대략값이에요. 위의 실시간 예보가 더 정확해요.</p>
+    <div class="maps" style="margin-top:6px"><a href="https://www.google.com/search?q=%EB%A7%88%EC%93%B0%EC%95%BC%EB%A7%88+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">구글 날씨</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=380000" target="_blank" rel="noopener">일본 기상청 에히메현 예보</a></div>
+    <p class="status">날씨 데이터: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo</a> (마쓰야마 시내 기준, 15분마다 새로고침)</p>
   </section>
   <section class="pane" id="food">
     <div class="row" style="align-items:center;margin-bottom:6px"><h2 style="font-size:clamp(28px,5vw,36px);flex:1 1 auto">날짜별 식당</h2><button class="btn" id="fNew" style="flex:0 0 auto;width:auto;margin:0">식당 추가</button></div>
@@ -234,14 +270,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
     <p style="margin:6px 0">구급차·화재 <b class="money">119</b> · 경찰 <b class="money">110</b></p>
   </section>
   <section class="pane pk" id="pack">
-    <div class="panel" style="margin-bottom:18px"><h3 style="font-size:22px">마쓰야마 실시간 날씨</h3><p style="margin:4px 0 10px">앱 안에서는 외부 날씨 정보를 불러올 수 없어서, 바로 열리는 링크로 넣었어요.</p><div class="maps"><a href="https://www.google.com/search?q=%EB%A7%88%EC%93%B0%EC%95%BC%EB%A7%88+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">구글 날씨 (한국어)</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=380000" target="_blank" rel="noopener">일본 기상청 에히메현 예보</a></div></div>
-    <div class="weather">
-      <div><b>약 10°C</b>1월 낮 최고</div>
-      <div><b>약 2°C</b>아침·밤 최저</div>
-      <div><b>많이 걷기</b>성·거리 산책</div>
-      <div><b>온천</b>입욕 3번 이상</div>
-    </div>
-    <p class="status" style="margin-top:0">기온은 평년 기준 대략값이에요. 출발 전 일기예보를 확인하세요.</p>
     <div class="prog" id="packProg"></div>
     <div id="packList"></div>
     <form class="row" id="addItem" style="margin-top:18px" autocomplete="off">
@@ -328,13 +356,34 @@ const STEPS=DAYS.flatMap((d,i)=>d.steps.map((x,j)=>({id:"d"+i+"s"+j,day:i,ord:j,
 const dayInfo=i=>{const o=S.plan["day"+i]||{};return {...DAYS[i],...o,tips:Array.isArray(o.tips)?o.tips:DAYS[i].tips}};
 function stepsOf(i){const ids=new Set(STEPS.map(x=>x.id));return STEPS.map(x=>({...x,...(S.plan[x.id]||{})})).concat(Object.entries(S.plan).filter(([k,v])=>v&&!ids.has(k)&&!k.startsWith("day")).map(([k,v])=>({...v,id:k}))).filter(x=>x&&!x.del&&x.title&&+x.day===i).sort((a,b)=>(+a.ord||0)-(+b.ord||0))}
 const maps=t=>String(t||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf(":");return k>0?[l.slice(0,k).trim(),l.slice(k+1).trim()]:[l,l+" 松山"]});
-let pEdit=false,pId=null;
+let pEdit=false,pId=null,W=null;
+const WC=c=>c===0?["맑음","sun"]:c===1?["대체로 맑음","sun"]:c===2?["구름 조금","part"]:c===3?["흐림","cloud"]:c<50?["안개","fog"]:c<56?["이슬비","rain"]:c<60?["어는 이슬비","rain"]:c===61?["약한 비","rain"]:c===63?["비","rain"]:c===65?["강한 비","rain"]:c<70?["어는 비","rain"]:c===71?["약한 눈","snow"]:c===73?["눈","snow"]:c===75?["많은 눈","snow"]:c===77?["싸락눈","snow"]:c<83?["소나기","rain"]:c<87?["소낙눈","snow"]:["뇌우","storm"];
+const CL='<path d="M7.5 19h9.5a4 4 0 0 0 .4-8A6 6 0 0 0 6 12a3.5 3.5 0 0 0 1.5 7z" fill="#c3ccd6" stroke="#8d99a6" stroke-width=".8"/>';
+const SUN=(x,y,r)=>'<g fill="#ffb21f"><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>'+[0,45,90,135,180,225,270,315].map(a=>'<rect x="'+(x-.8)+'" y="'+(y-r*1.9)+'" width="1.6" height="'+(r*.6)+'" rx=".8" transform="rotate('+a+' '+x+' '+y+')"/>').join("")+'</g>';
+const ICO={sun:SUN(12,12,4.6),part:SUN(15,8.5,3.4)+CL,cloud:CL,fog:'<g stroke="#9aa5b1" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M6 12h12M4 16h16"/></g>',rain:CL+'<g stroke="#2a7bd1" stroke-width="1.6" stroke-linecap="round"><path d="M9 20.5l-1 2M13 20.5l-1 2M17 20.5l-1 2"/></g>',snow:CL+'<g fill="#7fb6e6"><circle cx="8.5" cy="21.5" r="1.2"/><circle cx="12.5" cy="22" r="1.2"/><circle cx="16.5" cy="21.5" r="1.2"/></g>',storm:CL+'<path d="M12.5 15l-3 5h2.5l-1.5 4 4.5-6h-2.5l1.5-3z" fill="#ffb21f"/>'};
+const ico=c=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[WC(c)[1]]+'</svg>';
+const tripDate=i=>"2027-01-"+String(6+i).padStart(2,"0");
+const WD="일월화수목금토";
+const md=t=>{const [y,m,d]=t.split("-").map(Number);return m+"/"+d+" ("+WD[new Date(y,m-1,d).getDay()]+")"};
+function dayWx(i){if(!W)return "";const k=W.daily.time.indexOf(tripDate(i));if(k<0)return "";return '<span class="dwx" title="'+WC(W.daily.weather_code[k])[0]+'">'+ico(W.daily.weather_code[k])+Math.round(W.daily.temperature_2m_max[k])+'° / '+Math.round(W.daily.temperature_2m_min[k])+'°</span> '}
+function renderWx(){const el=document.getElementById("wxBody"),nb=document.getElementById("nowW");if(!W)return;
+ const c=W.current,[cn]=WC(c.weather_code),dl=W.daily,hl=W.hourly;
+ nb.innerHTML=ico(c.weather_code)+'지금 마쓰야마 '+Math.round(c.temperature_2m)+'° '+cn;nb.hidden=false;
+ const h0=Math.max(0,hl.time.findIndex(t=>t>=c.time.slice(0,13)));const hs=hl.time.slice(h0,h0+12).map((t,k)=>'<div><div>'+(k?t.slice(11,13)+'시':'지금')+'</div>'+ico(hl.weather_code[h0+k])+'<div>'+Math.round(hl.temperature_2m[h0+k])+'°</div><div class="pp">'+(hl.precipitation_probability[h0+k]??0)+'%</div></div>').join("");
+ const lo=Math.min(...dl.temperature_2m_min),hi=Math.max(...dl.temperature_2m_max),sp=Math.max(1,hi-lo);
+ const trip=[0,1,2,3,4].map(i=>dl.time.indexOf(tripDate(i))).filter(k=>k>=0);
+ const avail=new Date(2027,0,6-15);const td=today();
+ el.innerHTML='<div class="panel"><div class="wnow">'+ico(c.weather_code)+'<div><div class="tmp">'+Math.round(c.temperature_2m)+'°</div><div style="font-weight:800;font-size:18px">'+cn+'</div></div></div><div class="wmeta"><span>체감 '+Math.round(c.apparent_temperature)+'°</span><span>습도 '+Math.round(c.relative_humidity_2m)+'%</span><span>바람 '+(c.wind_speed_10m/3.6).toFixed(1)+'m/s</span><span>일본 시간 '+c.time.slice(11,16)+' 기준</span></div><div class="hours" aria-label="시간별 예보">'+hs+'</div></div>'+
+ '<h3 style="font-size:22px;margin-top:22px">여행 날짜 예보</h3>'+(trip.length?'<div class="weather">'+trip.map(k=>'<div><span style="display:flex;align-items:center;gap:4px;font-weight:700">'+md(dl.time[k])+'</span>'+ico(dl.weather_code[k]).replace('<svg','<svg style="width:40px;height:40px"')+'<b>'+Math.round(dl.temperature_2m_max[k])+'° / '+Math.round(dl.temperature_2m_min[k])+'°</b>'+WC(dl.weather_code[k])[0]+' · 강수 '+(dl.precipitation_probability_max[k]??0)+'%</div>').join('')+'</div>':'<p class="status" style="margin-top:4px">'+(td<avail?'1월 6일 예보는 '+(avail.getMonth()+1)+'월 '+avail.getDate()+'일쯤부터 나와요. 최대 16일 앞까지만 예보가 있어요.':'여행 날짜 예보가 지금 기간에 없어요.')+'</p>')+
+ '<h3 style="font-size:22px;margin-top:18px">16일 예보</h3><ul class="days">'+dl.time.map((t,k)=>'<li class="'+(trip.includes(k)?"trip":"")+'"><b>'+(k?md(t):"오늘")+'</b>'+ico(dl.weather_code[k])+'<div class="rng"><i style="left:'+((dl.temperature_2m_min[k]-lo)/sp*100)+'%;right:'+((hi-dl.temperature_2m_max[k])/sp*100)+'%"></i></div><span class="pp">'+(dl.precipitation_probability_max[k]??0)+'%</span><span class="tt">'+Math.round(dl.temperature_2m_max[k])+'° / '+Math.round(dl.temperature_2m_min[k])+'°</span></li>').join("")+'</ul><p class="status">파란 숫자는 강수 확률(비·눈 올 확률)이에요. 여행 날짜는 주황 배경으로 표시돼요.</p>';
+ renderPlan();}
+async function loadWx(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=33.8392&longitude=132.7657&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16");if(!r.ok)throw 0;W=await r.json();renderWx()}catch(e){if(!W)document.getElementById("wxBody").innerHTML='<p class="status">날씨를 불러오지 못했어요. 인터넷 연결을 확인하거나 아래 링크를 이용해 주세요.</p>'}}
 function renderRoute(){
  document.getElementById("route").innerHTML='<div class="tram" style="left:'+day*20+'%">'+tramSVG+'</div>'+DAYS.map((x,i)=>'<button class="stop" data-d="'+i+'" aria-pressed="'+(i===day)+'"><span class="dot"></span><b>'+x.d+'</b><span>'+esc(dayInfo(i).short)+'</span></button>').join("");
 }
 function renderPlan(){
  const x=dayInfo(day),st=stepsOf(day);
- document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+
+ document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">'+dayWx(day)+'1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+
  '<div class="row" style="margin-top:8px"><button class="btn ghost" id="pToggle" style="flex:0 0 auto;min-height:40px">'+(pEdit?"수정 완료":"일정 수정")+'</button>'+(pEdit?'<button class="btn ghost" id="pAdd" style="flex:0 0 auto;min-height:40px">항목 추가</button><button class="btn ghost" id="dEdit" style="flex:0 0 auto;min-height:40px">제목·이동·알아두기 수정</button>':'')+'</div>'+
  (x.move?'<div class="move"><b>이동</b> '+esc(x.move)+'</div>':'')+'<ul class="steps">'+(st.length?st.map((s,k)=>{const mp=maps(s.maps);return '<li><div class="kind">'+esc(s.kind)+'</div><div><div class="t">'+esc(s.title)+'</div>'+(s.note?'<div class="n">'+esc(s.note)+'</div>':"")+(mp.length?'<div class="maps">'+mp.map(m=>'<a href="'+esc(M(m[1]))+'" target="_blank" rel="noopener">지도: '+esc(m[0])+'</a>').join("")+'</div>':"")+
  (pEdit?'<div class="ed"><button class="btn ghost" data-pe="'+esc(s.id)+'">수정</button><button class="btn ghost" data-pd="'+esc(s.id)+'">삭제</button>'+(k>0?'<button class="btn ghost" data-pu="'+esc(s.id)+'" aria-label="위로">위로</button>':'')+(k<st.length-1?'<button class="btn ghost" data-pw="'+esc(s.id)+'" aria-label="아래로">아래로</button>':'')+'</div>':'')+'</div></li>'}).join(""):'<li class="empty" style="display:block">이날 일정이 비어 있어요.</li>')+'</ul>'+
@@ -380,7 +429,7 @@ async function put(col,key,val){
  renderMoney();renderPack();renderFood();renderRoute();renderPlan();
 }
 S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk",{})).map(([k,v])=>[k,Array.isArray(v)?v.length>0:!!v]));S.food=ls.get("mt-food",{});S.plan=ls.get("mt-plan",{});S.items=ls.get("mt-items",[]);
-function tab(t){if(!["plan","food","money","talk","pack"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
+function tab(t){if(!["plan","wx","food","money","talk","pack"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
 document.getElementById("route").onclick=e=>{const b=e.target.closest(".stop");if(!b)return;day=+b.dataset.d;renderRoute();renderPlan();tab("plan");if(location.hash&&location.hash!=="#plan")location.hash="plan"};
@@ -417,7 +466,8 @@ document.getElementById("dform").onsubmit=e=>{e.preventDefault();const g=k=>docu
 const show=document.getElementById("show");
 document.getElementById("phrases").onclick=e=>{const b=e.target.closest(".pc");if(!b)return;document.getElementById("sJa").textContent=b.dataset.ja;document.getElementById("sKo").textContent=b.dataset.ko;show.hidden=false};
 show.onclick=()=>show.hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")show.hidden=true});
-renderAll();tab(location.hash.slice(1));
+renderAll();loadWx();setInterval(loadWx,15*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
+document.getElementById("nowW").onclick=()=>{location.hash="wx";tab("wx")};tab(location.hash.slice(1));
 stat("이 기기에 저장 중");
 (()=>{try{if(!window.firebase){stat("인터넷 연결을 확인해 주세요. 지금은 이 기기에만 저장돼요.");return}
  firebase.initializeApp({apiKey:"AIzaSyDKeGpfNYvX8x2RV6uVRNP-fcqtovKL2Ek",authDomain:"matsuyama-trip-cc3a0.firebaseapp.com",projectId:"matsuyama-trip-cc3a0",storageBucket:"matsuyama-trip-cc3a0.firebasestorage.app",messagingSenderId:"404790488927",appId:"1:404790488927:web:685488a35d642dbcccd0ea"});
