@@ -132,8 +132,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .ck:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .pi{grid-template-columns:auto minmax(0,1fr) auto}
 .ed{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.nowW{margin-top:10px;background:rgba(255,255,255,.35);border:0;border-radius:999px;padding:6px 14px 6px 8px;min-height:40px;display:inline-flex;align-items:center;gap:6px;font:700 15px "Noto Sans KR",sans-serif;color:var(--orInk);cursor:pointer}
+.nowW{margin-top:0;background:rgba(255,255,255,.35);border:0;border-radius:999px;padding:6px 14px 6px 8px;min-height:40px;display:inline-flex;align-items:center;gap:6px;font:700 15px "Noto Sans KR",sans-serif;color:var(--orInk);cursor:pointer}
 .nowW[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nowW svg{width:26px;height:26px}
 .wnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
 .wnow svg{width:84px;height:84px}
@@ -237,7 +238,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 <header class="top">
   <div class="wrap">
     <div class="tophead">
-      <div><h1>마쓰야마 가족여행</h1><div class="sub">2027년 1월 6일 ~ 10일 · 4박 5일</div><button class="nowW" id="nowW" hidden></button></div>
+      <div><h1 class="sr">마쓰야마 가족여행</h1><button class="nowW" id="nowW" hidden></button></div>
       <div class="dday" id="dday"></div>
     </div>
     <div class="route" id="route"></div>
