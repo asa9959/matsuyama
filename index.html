@@ -151,6 +151,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .cp .v{font-size:14px;color:var(--mut);white-space:nowrap;text-align:right}
 .tag{font-size:13px;font-weight:700;color:var(--gr);background:color-mix(in srgb,var(--gr) 12%,transparent);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
 .show .sub{font-size:clamp(18px,5vw,26px);font-weight:700;margin-top:14px;line-height:1.5}
+.sht{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.sht th,.sht td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.sht td:last-child,.sht th:last-child{text-align:right;white-space:nowrap}
+.sht tr.hl td{background:var(--soft);font-weight:800}
 .fday h3{font-size:22px;margin:22px 0 2px;color:var(--gr)}
 .fi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
 .fi .meal{font-family:Jua,sans-serif;font-size:18px;color:var(--or)}
@@ -285,9 +289,12 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
         <div><label for="flBackDep">출발 (마쓰야마)</label><input id="flBackDep" type="time"></div>
         <div><label for="flBackArr">도착 (한국)</label><input id="flBackArr" type="time"></div>
       </div>
+      <div id="flPick" style="margin-top:12px"><div class="krw" style="font-size:14px">제주항공 인천 노선 시간으로 바로 채우기</div><div class="chips" style="margin-top:6px"><button type="button" class="chip" data-pk="out:07:00:08:35">가는 편 07:00→08:35</button><button type="button" class="chip" data-pk="out:13:05:14:40">가는 편 13:05→14:40</button><button type="button" class="chip" data-pk="back:09:35:11:20">오는 편 09:35→11:20</button><button type="button" class="chip" data-pk="back:15:40:17:35">오는 편 15:40→17:35</button></div></div>
       <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost pcancel" style="flex:0 0 auto;min-height:46px">취소</button></div>
     </form>
-    <p class="status">셔틀 시간은 일정 파일 기준 예상값이에요. 도착 50분~1시간 뒤 출발, 출국 날은 항공기 출발 2시간 10분~30분 전에 마쓰야마시역 앞을 지나요. 만석이면 공항 리무진(편도 1,000엔).</p>
+    <p class="status">셔틀은 항공사 인바운드 이용객 전용 무료 버스예요(2026.10.25~2027.3.27 시간표). 예약 없이 한국 여권을 보여주고 선착순 탑승. 도로 사정에 따라 늦을 수 있으니 여유 있게 나가세요. 만석이거나 놓치면 공항 리무진(편도 1,000엔).</p>
+    <h3 style="font-size:22px;margin-top:20px">셔틀버스 시간표</h3>
+    <div id="shTables"></div>
 
     <h2 class="secth" style="margin-top:26px">숙소</h2>
     <div class="panel hotel" style="margin-top:10px">
@@ -355,7 +362,7 @@ const DAYS=[
   steps:[["도착","마쓰야마 공항 도착, 1층 인포메이션에서 쿠폰북 받기","여권 제시, 1인 1세트",[["마쓰야마 공항","松山空港"]]],
    ["이동","셔틀로 마쓰야마시역, 호텔 체크인","공항 ↔ 시역 약 20~25분",[["호텔","REF Matsuyama City Station by Vessel Hotels"]]],
    ["관광","도고 온천 본관 야경, 입욕, 하이카라 거리 산책","",[["도고 온천 본관","道後温泉本館"],["아스카노유","道後温泉別館 飛鳥乃湯泉"],["하이카라 거리","道後ハイカラ通り"]]]],
-  tips:["무료 셔틀: 예약 없이 한국 여권 제시 후 선착순. 항공편 도착 약 50분~1시간 뒤 출발","만석이거나 놓치면 공항 리무진 편도 1,000엔 (IC 980엔)","쿠폰북으로 아스카노유 1층 욕탕 무료 (610엔 상당). 본관 입욕은 현장 발권","김해 출발 1명은 저녁 도착편, 연락은 각자 eSIM으로"]},
+  tips:["무료 셔틀: 예약 없이 한국 여권 제시 후 선착순. 정확한 시간은 위 도착·합류 안내와 정보 탭 시간표 참고","만석이거나 놓치면 공항 리무진 편도 1,000엔 (IC 980엔)","쿠폰북으로 아스카노유 1층 욕탕 무료 (610엔 상당). 본관 입욕은 현장 발권","김해 출발 1명은 저녁 도착편, 연락은 각자 eSIM으로"]},
  {d:"1/7",w:"목",short:"우치코·오즈",title:"우치코 & 오즈 기차 여행",
   move:"숙소 → JR 마쓰야마역 → JR 특급 자유석 → 우치코역 → 이요오즈역 → JR 마쓰야마역",
   steps:[["이동","JR 마쓰야마역에서 우치코·오즈 산책 1일 패스 구매","1인 3,600엔, 특급 자유석 이용",[["JR 마쓰야마역","JR松山駅"]]],
@@ -379,7 +386,7 @@ const DAYS=[
   steps:[["출발","호텔 조식 후 체크아웃","",[]],
    ["이동","인천 출발 3명: 오전 공항버스","",[["마쓰야마시역","伊予鉄 松山市駅"]]],
    ["이동","김해 출발 1명: 시내에서 점심 후 오후 공항 이동","",[]]],
-  tips:["셔틀은 항공기 출발 약 2시간 10분~2시간 30분 전에 시역 앞 통과","10~15분 전부터 기다리기","남은 엔화는 공항 가기 전 편의점에서 쓰기"]}
+  tips:["셔틀 탑승 시간은 위 출국 안내 참고 (마쓰야마시역 정류장)","도로 사정에 따라 늦을 수 있으니 10~15분 전부터 기다리기","남은 엔화는 공항 가기 전 편의점에서 쓰기"]}
 ];
 const FOOD=[["r1",0,"저녁","카도야 도고점","우와지마식 도미밥, 자코텐","かどや 道後店"],
  ["r2",1,"점심","시모하가테이 등 우치코 거리 식당","","下芳我邸"],
@@ -445,15 +452,24 @@ function renderRoute(){
 const FLT={incheon:{label:"인천 출발 3명",from:"인천",out:{no:"",dep:"",arr:""},back:{no:"",dep:"",arr:""}},kimhae:{label:"김해 출발 1명",from:"김해",out:{no:"BX703",dep:"16:35",arr:"17:40"},back:{no:"BX704",dep:"18:40",arr:"20:00"}}};
 const flt=k=>{const o=S.flt[k]||{};return {...FLT[k],...o,out:{...FLT[k].out,...(o.out||{})},back:{...FLT[k].back,...(o.back||{})}}};
 const tm=(t,m)=>{if(!/^\d\d:\d\d$/.test(t||""))return "";let v=+t.slice(0,2)*60+ +t.slice(3)+m;v=(v+1440)%1440;return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0")};
-const shuttleIn=f=>f.out.arr?"무료 셔틀 약 "+tm(f.out.arr,50)+"~"+tm(f.out.arr,60)+" 출발 예상 → 시역까지 20~25분":"";
-const shuttleOut=f=>f.back.dep?"셔틀이 시역 앞을 약 "+tm(f.back.dep,-150)+"~"+tm(f.back.dep,-130)+"에 지나요. "+tm(f.back.dep,-165)+"까지 정류장 도착 권장":"";
+const STOPS_IN=["마쓰야마공항 출발","JR 마쓰야마역","마쓰야마시역","이치반초 (오카이도)","도고온천역","도고프린스 호텔","오쿠도고 이치유노모리 도착"];
+const STOPS_OUT=["오쿠도고 이치유노모리 출발","도고프린스 호텔","도고온천역","이치반초 (오카이도)","마쓰야마시역","JR 마쓰야마역","마쓰야마공항 도착"];
+const SH={jeju:{name:"제주항공",tel:"+81-89-941-3574 (이요테쓰버스 무로마치 영업소, 매일 6:30~22:00)",inb:[["오전",["09:50","10:05","10:10","10:20","10:30","10:35","10:40"]],["오후",["15:40","15:55","16:00","16:10","16:20","16:25","16:30"]]],outb:[["오전",["06:45","06:50","06:55","07:05","07:15","07:20","07:35"]],["오후",["12:30","12:35","12:40","12:50","13:00","13:05","13:20"]]],fl:"인천→마쓰야마 07:00→08:35, 13:05→14:40 / 마쓰야마→인천 09:35→11:20, 15:40→17:35"},
+ busan:{name:"에어부산",tel:"+81-89-983-2244 (우에니시운송 아이버스, 평일 9:00~17:00)",inb:[["매일",["18:40","18:55","19:00","19:10","19:20","19:25","19:30"]]],outb:[["매일",["15:15","15:20","15:25","15:35","15:45","15:55","16:05"]]],fl:"부산→마쓰야마 16:35→17:40 / 마쓰야마→부산 18:40→19:50"}};
+const opOf=(k,f)=>{const n=(f.out.no||f.back.no||"").toUpperCase();return n.startsWith("7C")?"jeju":n.startsWith("BX")?"busan":k==="kimhae"?"busan":"jeju"};
+const runIn=(k,f)=>{if(!f.out.arr)return null;const a=tm(f.out.arr,30);return SH[opOf(k,f)].inb.find(x=>x[1][0]>=a)||null};
+const runOut=(k,f)=>{if(!f.back.dep)return null;const a=tm(f.back.dep,-90);return [...SH[opOf(k,f)].outb].reverse().find(x=>x[1][6]<=a)||null};
+const shuttleIn=(f,k)=>{const x=runIn(k,f);return x?SH[opOf(k,f)].name+" 무료 셔틀 "+x[1][0]+" 공항 출발 → "+x[1][2]+" 마쓰야마시역 도착":(f.out.arr?"연결되는 무료 셔틀이 없어요. 공항 리무진 이용":"")};
+const shuttleOut=(f,k)=>{const x=runOut(k,f);return x?"마쓰야마시역에서 "+x[1][4]+" 셔틀 탑승 → "+x[1][6]+" 공항 도착. "+tm(x[1][4],-15)+"까지 정류장에 가 있기":(f.back.dep?"연결되는 무료 셔틀이 없어요. 공항 리무진 이용":"")};
 const CPN=[["c1","도고 온천 별관 아스카노유 1층 욕탕",610,"1일차"],["c2","우치코 가미하가 저택",500,"2일차"],["c3","상업과 생활 박물관",200,"2일차"],["c4","오즈 성 천수각 (할인)",0,"2일차"],["c5","마쓰야마 성 로프웨이·리프트 왕복",520,"3일차"],["c6","마쓰야마 성 천수각",520,"3일차"],["c7","반스이소 (할인)",0,"3일차"]];
 const GSUG=["이마바리 타월","이치로쿠 타르트","감귤 젤리","건조 귤 칩","유노하나 입욕제","시트러스 핸드크림","봇짱 당고"];
 let flEdit=null;
 function renderInfo(){
  const leg=(no,a,b,t1,t2,sh)=>'<div class="leg"><div class="no">'+(no?esc(no):"미입력")+'</div><div><div class="tm">'+(t1?esc(t1)+' '+a+' → '+esc(t2)+' '+b:'시간 미입력')+'</div></div>'+(sh?'<div class="sh">'+esc(sh)+'</div>':'')+'</div>';
- document.getElementById("flights").innerHTML=["incheon","kimhae"].map(k=>{const f=flt(k);return '<div class="panel fl"><h3>'+esc(f.label)+'</h3><div class="krw" style="font-size:14px;margin-bottom:4px">가는 날 1월 6일 (수)</div>'+leg(f.out.no,f.from,"마쓰야마",f.out.dep,f.out.arr,shuttleIn(f))+'<div class="krw" style="font-size:14px;margin:8px 0 4px">오는 날 1월 10일 (일)</div>'+leg(f.back.no,"마쓰야마",f.from,f.back.dep,f.back.arr,shuttleOut(f))+
+ document.getElementById("flights").innerHTML=["incheon","kimhae"].map(k=>{const f=flt(k);return '<div class="panel fl"><h3>'+esc(f.label)+'</h3><div class="krw" style="font-size:14px;margin-bottom:4px">가는 날 1월 6일 (수)</div>'+leg(f.out.no,f.from,"마쓰야마",f.out.dep,f.out.arr,shuttleIn(f,k))+'<div class="krw" style="font-size:14px;margin:8px 0 4px">오는 날 1월 10일 (일)</div>'+leg(f.back.no,"마쓰야마",f.from,f.back.dep,f.back.arr,shuttleOut(f,k))+
  '<div class="maps">'+[f.out.no,f.back.no].filter(Boolean).map(n=>'<a href="https://www.google.com/search?q='+encodeURIComponent(n+" 운항 정보")+'" target="_blank" rel="noopener">'+esc(n)+' 운항 상태</a>').join("")+'<button type="button" class="btn ghost" data-fl="'+k+'">'+(f.out.no?"수정":"항공편 입력")+'</button></div></div>'}).join("");
+ document.getElementById("shTables").innerHTML=["jeju","busan"].map(o=>{const S2=SH[o];const tb=(title,stops,runs)=>'<div class="krw" style="font-size:15px;margin-top:10px">'+title+'</div><div class="scroll"><table class="sht"><thead><tr><th>정류장</th>'+runs.map(x=>'<th>'+x[0]+'</th>').join("")+'</tr></thead><tbody>'+stops.map((st,i)=>'<tr class="'+(st==="마쓰야마시역"?"hl":"")+'"><td>'+st+'</td>'+runs.map(x=>'<td>'+x[1][i]+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  return '<div class="panel" style="margin-top:10px"><h3 style="font-size:20px">'+S2.name+' 셔틀</h3><div class="status" style="margin-top:2px">연계 항공편: '+S2.fl+'</div>'+tb("공항 → 시내",STOPS_IN,S2.inb)+tb("시내 → 공항",STOPS_OUT,S2.outb)+'<div class="status">분실물 문의 '+S2.tel+'. 숙소와 가까운 정류장은 마쓰야마시역(주황 줄)이에요.</div></div>'}).join("");
  const used=CPN.filter(c=>S.cpn[c[0]]&&S.cpn[c[0]].done),sv=used.reduce((a,c)=>a+c[2]*4,0),all=CPN.reduce((a,c)=>a+c[2]*4,0);
  document.getElementById("cpnProg").innerHTML='<div>사용 '+used.length+' / '+CPN.length+'</div><div>아낀 돈 <span class="money">'+yen(sv)+'</span> <span class="krw">/ 무료 혜택 전체 '+yen(all)+' (4인)</span></div>';
  document.getElementById("cpnList").innerHTML=CPN.map(c=>{const d=!!(S.cpn[c[0]]&&S.cpn[c[0]].done);return '<div class="cp'+(d?" done":"")+'"><button class="ck" data-cp="'+c[0]+'" aria-pressed="'+d+'" aria-label="'+c[1]+' 사용">✓</button><span class="t">'+c[1]+'<span class="tag">'+c[3]+'</span></span><span class="v">'+(c[2]?'무료 · 1인 '+yen(c[2]):'할인')+'</span></div>'}).join("")+'<p class="status">기타: 도베야키 전통산업회관 무료, 이마바리 성 할인 (일정에는 없음). 우치코자는 장기 휴관 중.</p>';
@@ -462,7 +478,7 @@ function renderInfo(){
  document.getElementById("giftList").innerHTML=gs.length?gs.map(g=>'<div class="cp'+(g.done?" done":"")+'"><button class="ck" data-gf="'+esc(g.id)+'" aria-pressed="'+!!g.done+'" aria-label="'+esc(g.name)+' 샀음">✓</button><span class="t">'+esc(g.name)+(g.who?'<span class="tag">'+esc(g.who)+'</span>':'')+'</span><button class="btn ghost" data-gd="'+esc(g.id)+'">삭제</button></div>').join(""):'<p class="empty" style="padding:8px 0">아직 목록이 비어 있어요. 아래에서 추가하거나 추천을 눌러 보세요.</p>';
  document.getElementById("gSug").innerHTML=GSUG.map(x=>'<button type="button" class="chip" data-sg="'+x+'">'+x+'</button>').join("");
 }
-function flightNote(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return f.out.arr?'<li><b>'+esc(f.label)+'</b> '+esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>';return f.back.dep?'<li><b>'+esc(f.label)+'</b> '+esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>'}).join("");
+function flightNote(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return f.out.arr?'<li><b>'+esc(f.label)+'</b> '+esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>';return f.back.dep?'<li><b>'+esc(f.label)+'</b> '+esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>'}).join("");
  return '<div class="move" style="background:var(--soft);border-color:transparent"><b>'+(i===0?"도착·합류":"출국")+'</b><ul style="margin:4px 0 0;padding-left:1.1em">'+rows+'</ul><button type="button" class="btn ghost" data-goinfo style="margin-top:6px;min-height:36px">항공편 정보 보기</button></div>'}
 function renderPlan(){
  const x=dayInfo(day),st=stepsOf(day);
@@ -553,7 +569,8 @@ document.getElementById("planBody").onclick=e=>{const t=e.target.closest("button
 document.getElementById("pform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("pText"))return;const d=+g("pDay");const old=pId?[...Array(5).keys()].flatMap(stepsOf).find(x=>x.id===pId):null;
  const ord=old&&+old.day===d?old.ord:Math.max(-1,...stepsOf(d).map(x=>+x.ord||0))+1;put("plan",pId||"p"+id(),{day:d,ord,kind:g("pKind")||"일정",title:g("pText"),note:g("pNote"),maps:document.getElementById("pMaps").value.trim()});document.getElementById("pform").hidden=true};
 document.getElementById("dform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("dTitle"))return;put("plan","day"+day,{title:g("dTitle"),short:g("dShort")||DAYS[day].short,move:g("dMove"),tips:g("dTips").split("\n").map(x=>x.trim()).filter(Boolean)});document.getElementById("dform").hidden=true};
-document.getElementById("flights").onclick=e=>{const b=e.target.closest("[data-fl]");if(!b)return;flEdit=b.dataset.fl;const f=flt(flEdit),g=k=>document.getElementById(k);g("flTitle").textContent=f.label+" 항공편";g("flLabel").value=f.label;g("flOutNo").value=f.out.no;g("flOutDep").value=f.out.dep;g("flOutArr").value=f.out.arr;g("flBackNo").value=f.back.no;g("flBackDep").value=f.back.dep;g("flBackArr").value=f.back.arr;g("flform").hidden=false;g("flform").scrollIntoView({block:"nearest"});g("flOutNo").focus()};
+document.getElementById("flights").onclick=e=>{const b=e.target.closest("[data-fl]");if(!b)return;flEdit=b.dataset.fl;const f=flt(flEdit),g=k=>document.getElementById(k);g("flTitle").textContent=f.label+" 항공편";g("flLabel").value=f.label;g("flOutNo").value=f.out.no;g("flOutDep").value=f.out.dep;g("flOutArr").value=f.out.arr;g("flBackNo").value=f.back.no;g("flBackDep").value=f.back.dep;g("flBackArr").value=f.back.arr;document.getElementById("flPick").hidden=flEdit!=="incheon";g("flform").hidden=false;g("flform").scrollIntoView({block:"nearest"});g("flOutNo").focus()};
+document.getElementById("flPick").onclick=e=>{const b=e.target.closest("[data-pk]");if(!b)return;const [w,h1,m1,h2,m2]=b.dataset.pk.split(":");const W2=w==="out"?"Out":"Back";document.getElementById("fl"+W2+"Dep").value=h1+":"+m1;document.getElementById("fl"+W2+"Arr").value=h2+":"+m2};
 document.getElementById("flform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();put("flt",flEdit,{label:g("flLabel")||FLT[flEdit].label,out:{no:g("flOutNo").toUpperCase(),dep:g("flOutDep"),arr:g("flOutArr")},back:{no:g("flBackNo").toUpperCase(),dep:g("flBackDep"),arr:g("flBackArr")}});document.getElementById("flform").hidden=true};
 document.getElementById("flform").querySelector(".pcancel").onclick=()=>{document.getElementById("flform").hidden=true};
 document.getElementById("cpnList").onclick=e=>{const b=e.target.closest("[data-cp]");if(b){const k=b.dataset.cp;put("cpn",k,{done:!(S.cpn[k]&&S.cpn[k].done)})}};
