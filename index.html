@@ -528,11 +528,17 @@ function flightNote(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"]
 const foldOpen=ls.get("mt-fold",{});
 const sortT=st=>{let last="";return st.map(s=>{if(s.time)last=s.time;return {...s,_t:s.time||last}}).sort((a,b)=>a._t<b._t?-1:a._t>b._t?1:(+a.ord||0)-(+b.ord||0))};
 let mapKey="";
-function setMap(st){const pl=[];st.forEach(s=>maps(s.maps).forEach(m=>{if(!pl.some(p=>p[1]===m[1]))pl.push(m)}));const q=pl.slice(0,10).map(p=>/愛媛|松山|内子|大洲|〒|Ehime|Matsuyama/i.test(p[1])?p[1]:p[1]+" 愛媛県");const key=day+"|"+q.join("|");if(key===mapKey)return;mapKey=key;const el=document.getElementById("dayMap");
+let mapLegs=[];
+function legSrc(i){const E=encodeURIComponent,L=mapLegs;if(i<0)return "https://maps.google.com/maps?output=embed&hl=ko&saddr="+E(L.q[0])+"&daddr="+L.q.slice(1).map(E).join("+to:");return "https://maps.google.com/maps?output=embed&hl=ko&dirflg=r&saddr="+E(L.q[i])+"&daddr="+E(L.q[i+1])}
+function pickLeg(i){const el=document.getElementById("dayMap");el.querySelector("iframe").src=legSrc(i);el.querySelectorAll("[data-leg]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.leg===i)));el.querySelector(".lnote").textContent=i<0?"전체 경로는 장소 위치 확인용이에요. 표시되는 시간은 자동차 기준이라 참고하지 마세요.":"대중교통 기준 경로예요. 가까운 곳은 도보로 안내될 수 있어요."}
+function setMap(st){const pl=[];st.forEach(s=>maps(s.maps).forEach(m=>{if(!pl.some(p=>p[1]===m[1]))pl.push(m)}));const P=pl.slice(0,10),q=P.map(p=>/愛媛|松山|内子|大洲|〒|Ehime|Matsuyama/i.test(p[1])?p[1]:p[1]+" 愛媛県");const key=day+"|"+q.join("|");if(key===mapKey)return;mapKey=key;const el=document.getElementById("dayMap");
  if(!q.length){el.innerHTML="";return}
- const E=encodeURIComponent,src=q.length===1?"https://maps.google.com/maps?output=embed&hl=ko&q="+E(q[0]):"https://maps.google.com/maps?output=embed&hl=ko&saddr="+E(q[0])+"&daddr="+q.slice(1).map(E).join("+to:");
- const open=q.length===1?M(q[0]):"https://www.google.com/maps/dir/?api=1&origin="+E(q[0])+"&destination="+E(q[q.length-1])+(q.length>2?"&waypoints="+q.slice(1,-1).map(E).join("%7C"):"");
- el.innerHTML='<div class="dmap"><h3 style="font-size:22px;margin-bottom:8px">이날 동선 지도</h3><div class="box"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="이날 동선 지도" src="'+esc(src)+'"></iframe></div><div class="maps"><a href="'+esc(open)+'" target="_blank" rel="noopener">구글맵 앱에서 경로 열기 ('+q.length+'곳)</a></div><p class="status" style="margin-top:6px">'+pl.slice(0,10).map((p,i)=>(i+1)+". "+esc(p[0])).join(" · ")+'</p></div>'}
+ const E=encodeURIComponent;mapLegs={q,names:P.map(p=>p[0])};
+ if(q.length===1){el.innerHTML='<div class="dmap"><h3 style="font-size:22px;margin-bottom:8px">이날 동선 지도</h3><div class="box"><iframe loading="lazy" title="이날 동선 지도" src="'+esc("https://maps.google.com/maps?output=embed&hl=ko&q="+E(q[0]))+'"></iframe></div><div class="maps"><a href="'+esc(M(q[0]))+'" target="_blank" rel="noopener">구글맵 앱에서 열기</a></div></div>';return}
+ const legs=q.slice(0,-1).map((x,i)=>i);
+ el.innerHTML='<div class="dmap"><h3 style="font-size:22px;margin-bottom:4px">이날 동선 지도</h3><p class="status" style="margin:0 0 8px">구간을 고르면 그 구간의 대중교통 경로와 시간이 나와요.</p><div class="chips" style="margin-bottom:10px">'+legs.map(i=>'<button type="button" class="chip" data-leg="'+i+'" aria-pressed="'+(i===0)+'">'+(i+1)+'. '+esc(P[i][0])+' → '+esc(P[i+1][0])+'</button>').join("")+'<button type="button" class="chip" data-leg="-1" aria-pressed="false">전체 위치 보기</button></div><div class="box"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="이날 동선 지도" src="'+esc(legSrc(0))+'"></iframe></div><p class="status lnote" style="margin-top:6px"></p>'+
+ '<div class="krw" style="font-size:14px;margin-top:6px">구글맵 앱에서 대중교통 길찾기 열기</div><div class="maps">'+legs.map(i=>'<a href="'+esc("https://www.google.com/maps/dir/?api=1&travelmode=transit&origin="+E(q[i])+"&destination="+E(q[i+1]))+'" target="_blank" rel="noopener">'+(i+1)+'. '+esc(P[i][0])+' → '+esc(P[i+1][0])+'</a>').join("")+'</div></div>';
+ el.querySelector(".chips").onclick=e=>{const b=e.target.closest("[data-leg]");if(b)pickLeg(+b.dataset.leg)};pickLeg(0)}
 function renderPlan(){
  const x=dayInfo(day),st=sortT(stepsOf(day));
  document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">'+dayWx(day)+'1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+
