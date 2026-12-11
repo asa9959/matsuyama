@@ -45,7 +45,20 @@ h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;letter-spacin
 .tram{position:absolute;top:0;width:20%;display:flex;justify-content:center;transition:left .45s cubic-bezier(.3,.7,.3,1);pointer-events:none}
 .tram svg{width:min(92px,100%);height:44px}
 @media(prefers-reduced-motion:reduce){.tram{transition:none}}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);transition:top .2s}
+.mini{position:fixed;top:0;left:0;right:0;z-index:6;height:52px;background:var(--or);color:var(--orInk);transform:translateY(-100%);transition:transform .2s;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body.mini-on .mini{transform:none}
+body.mini-on .tabs{top:52px}
+html{scroll-padding-top:110px}
+.mini .wrap{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:100%}
+.mini .wrap::before{content:"";position:absolute;left:calc(10% + 0px);right:10%;top:15px;height:4px;border-radius:2px;background:var(--orInk);opacity:.85}
+.mini button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:8px;position:relative;z-index:1;font:400 15px Jua,sans-serif}
+.mini button:focus-visible{outline:3px solid var(--orInk);outline-offset:-3px;border-radius:8px}
+.mini i{width:15px;height:15px;border-radius:50%;border:3.5px solid var(--orInk);background:var(--or);box-sizing:border-box}
+.mini button[aria-pressed=true] i{background:#fff}
+.mini button[aria-pressed=false] b{opacity:.7}
+.mini b{font-weight:400}
+@media(prefers-reduced-motion:reduce){.mini,.tabs{transition:none}}
 .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
 .tab{flex:1 0 auto;background:none;border:0;border-bottom:4px solid transparent;color:var(--mut);font:700 15px "Noto Sans KR",sans-serif;padding:12px 7px;min-height:48px;cursor:pointer;white-space:nowrap}
 .tab[aria-selected=true]{color:var(--ink);border-color:var(--or)}
@@ -230,6 +243,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
     <div class="route" id="route"></div>
   </div>
 </header>
+<div class="mini" id="mini" aria-label="날짜 선택"><div class="wrap" id="miniRoute"></div></div>
 <nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-t="plan">일정</button>
   <button class="tab" role="tab" data-t="wx">날씨</button>
@@ -472,6 +486,7 @@ function renderWx(){const el=document.getElementById("wxBody"),nb=document.getEl
  renderPlan();}
 async function loadWx(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=33.8392&longitude=132.7657&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16");if(!r.ok)throw 0;W=await r.json();ls.set("mt-wx",W);renderWx()}catch(e){if(!W&&(W=ls.get("mt-wx",null))){renderWx();document.getElementById("wxBody").insertAdjacentHTML("afterbegin",'<p class="status">인터넷 연결이 없어 마지막으로 받은 날씨를 보여줘요.</p>');return}if(!W)document.getElementById("wxBody").innerHTML='<p class="status">날씨를 불러오지 못했어요. 인터넷 연결을 확인하거나 아래 링크를 이용해 주세요.</p>'}}
 function renderRoute(){
+ document.getElementById("miniRoute").innerHTML=DAYS.map((x,i)=>'<button data-d="'+i+'" aria-pressed="'+(i===day)+'" tabindex="'+(document.body.classList.contains("mini-on")?0:-1)+'"><i></i><b>'+x.d+'</b></button>').join("");
  document.getElementById("route").innerHTML='<div class="tram" style="left:'+day*20+'%">'+tramSVG+'</div>'+DAYS.map((x,i)=>'<button class="stop" data-d="'+i+'" aria-pressed="'+(i===day)+'"><span class="dot"></span><b>'+x.d+'</b><span>'+esc(dayInfo(i).short)+'</span></button>').join("");
 }
 const FLT={incheon:{label:"인천 출발 3명",from:"인천",out:{no:"",dep:"",arr:""},back:{no:"",dep:"",arr:""}},kimhae:{label:"김해 출발 1명",from:"김해",out:{no:"BX703",dep:"16:35",arr:"17:40"},back:{no:"BX704",dep:"18:40",arr:"20:00"}}};
@@ -575,6 +590,8 @@ document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
 document.getElementById("planMore").onclick=e=>{const b=e.target.closest("[data-cp]");if(b){const k=b.dataset.cp;put("cpn",k,{done:!(S.cpn[k]&&S.cpn[k].done)})}};
 document.getElementById("plan").addEventListener("toggle",e=>{const f=e.target.dataset&&e.target.dataset.f;if(f){foldOpen[f]=e.target.open;ls.set("mt-fold",foldOpen)}},true);
+document.getElementById("miniRoute").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;day=+b.dataset.d;renderRoute();renderPlan();tab("plan");if(location.hash&&location.hash!=="#plan")location.hash="plan";const y=v=>v.getBoundingClientRect().top+scrollY;const rt=document.getElementById("route");scrollTo(0,Math.max(y(document.getElementById("plan"))-112,y(rt)+rt.offsetHeight-48))};
+{const io=new IntersectionObserver(es=>{const on=!es[0].isIntersecting;document.body.classList.toggle("mini-on",on);document.querySelectorAll("#miniRoute button").forEach(b=>b.tabIndex=on?0:-1)},{rootMargin:"-52px 0px 0px 0px"});io.observe(document.getElementById("route"))}
 document.getElementById("route").onclick=e=>{const b=e.target.closest(".stop");if(!b)return;day=+b.dataset.d;renderRoute();renderPlan();tab("plan");if(location.hash&&location.hash!=="#plan")location.hash="plan"};
 function fxLabel(){const el=document.getElementById("fxStat");if(rateAuto){el.textContent=FX?"실시간 환율 ("+new Date(FX.t*1000).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" 기준)":"환율 불러오는 중";}else{el.innerHTML='직접 입력 중 · <button type="button" class="btn ghost" id="fxAuto" style="min-height:32px;padding:2px 10px">자동으로</button>';document.getElementById("fxAuto").onclick=()=>{rateAuto=true;ls.set("mt-rateAuto",true);if(FX){rate=FX.r;document.getElementById("rate").value=rate}fxLabel();renderMoney();loadFx()}}}
 async function loadFx(){try{let ok=false,r=await fetch("https://open.er-api.com/v6/latest/JPY"),j;if(r.ok){j=await r.json();if(j.rates&&j.rates.KRW)FX={r:Math.round(j.rates.KRW*1000)/10,t:j.time_last_update_unix};ok=true}
