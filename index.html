@@ -162,6 +162,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .ov summary .krw{font-size:14px}
 .ovl{list-style:none;margin:0;padding:0}
 .ovl li{border-top:1px solid var(--line)}
+.ovl li.on button{cursor:default}
 .ovl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:2px 12px;width:100%;padding:10px 6px;cursor:pointer;border-radius:10px}
 .ovl button:focus-visible{outline:3px solid var(--or)}
 .ovl li.on button{background:var(--soft)}
@@ -208,7 +209,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 </div></nav>
 <main class="wrap">
   <section class="pane" id="plan">
-    <details class="ov" id="ovBox" open><summary><h2>전체 일정 한눈에</h2><span class="krw">접기·펼치기</span></summary><ol class="ovl" id="ovList"></ol></details>
+    <details class="ov" id="ovBox" open><summary><h2>이날 일정 한눈에</h2><span class="krw">접기·펼치기</span></summary><ol class="ovl" id="ovList"></ol></details>
     <div id="planBody"></div>
     <form class="panel" id="pform" hidden autocomplete="off" style="margin-top:14px">
       <h3 style="font-size:22px" id="pTitle">일정 항목 추가</h3>
@@ -498,7 +499,7 @@ function renderInfo(){
 }
 function flightNote(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return f.out.arr?'<li><b>'+esc(f.label)+'</b> '+esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>';return f.back.dep?'<li><b>'+esc(f.label)+'</b> '+esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>'}).join("");
  return '<div class="move" style="background:var(--soft);border-color:transparent"><b>'+(i===0?"도착·합류":"출국")+'</b><ul style="margin:4px 0 0;padding-left:1.1em">'+rows+'</ul><button type="button" class="btn ghost" data-goinfo style="margin-top:6px;min-height:36px">항공편 정보 보기</button></div>'}
-function renderOv(){document.getElementById("ovList").innerHTML=DAYS.map((d,i)=>{const x=dayInfo(i),st=stepsOf(i);return '<li class="'+(i===day?"on":"")+'"><button data-ov="'+i+'" aria-expanded="'+(i===day)+'"><span class="od">'+(i+1)+'일차<small>'+d.d+' ('+d.w+')</small></span><span><span class="ot">'+esc(x.title)+'</span> '+dayWx(i)+'</span>'+(i===day?'<ul class="op">'+(st.length?st.map(s=>'<li><b>'+esc(s.kind)+'</b> '+esc(s.title)+'</li>').join(""):'<li>일정이 비어 있어요</li>')+'</ul>':'')+'</button></li>'}).join("")}
+function renderOv(){document.getElementById("ovList").innerHTML=DAYS.map((d,i)=>{if(i!==day)return "";const x=dayInfo(i),st=stepsOf(i);return '<li class="'+(i===day?"on":"")+'"><button data-ov="'+i+'" aria-expanded="'+(i===day)+'"><span class="od">'+(i+1)+'일차<small>'+d.d+' ('+d.w+')</small></span><span><span class="ot">'+esc(x.title)+'</span> '+dayWx(i)+'</span>'+(i===day?'<ul class="op">'+(st.length?st.map(s=>'<li><b>'+esc(s.kind)+'</b> '+esc(s.title)+'</li>').join(""):'<li>일정이 비어 있어요</li>')+'</ul>':'')+'</button></li>'}).join("")}
 function renderPlan(){
  renderOv();
  const x=dayInfo(day),st=stepsOf(day);
