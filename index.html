@@ -155,6 +155,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .sht th,.sht td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
 .sht td:last-child,.sht th:last-child{text-align:right;white-space:nowrap}
 .sht tr.hl td{background:var(--soft);font-weight:800}
+.ov{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px 8px;margin-bottom:22px}
+.ov summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:44px}
+.ov summary::-webkit-details-marker{display:none}
+.ov summary h2{font-size:22px}
+.ov summary .krw{font-size:14px}
+.ovl{list-style:none;margin:0;padding:0}
+.ovl li{border-top:1px solid var(--line)}
+.ovl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:2px 12px;width:100%;padding:10px 6px;cursor:pointer;border-radius:10px}
+.ovl button:focus-visible{outline:3px solid var(--or)}
+.ovl li.on button{background:var(--soft)}
+.ovl .od{font-family:Jua,sans-serif;font-size:18px;line-height:1.2;color:var(--gr)}
+.ovl .od small{display:block;font:600 13px "Noto Sans KR",sans-serif;color:var(--mut)}
+.ovl .ot{font-weight:800}
+.ovl .op{font-size:14px;color:var(--mut);line-height:1.45}
 .fday h3{font-size:22px;margin:22px 0 2px;color:var(--gr)}
 .fi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
 .fi .meal{font-family:Jua,sans-serif;font-size:18px;color:var(--or)}
@@ -191,6 +205,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 </div></nav>
 <main class="wrap">
   <section class="pane" id="plan">
+    <details class="ov" id="ovBox" open><summary><h2>전체 일정 한눈에</h2><span class="krw">접기·펼치기</span></summary><ol class="ovl" id="ovList"></ol></details>
     <div id="planBody"></div>
     <form class="panel" id="pform" hidden autocomplete="off" style="margin-top:14px">
       <h3 style="font-size:22px" id="pTitle">일정 항목 추가</h3>
@@ -480,7 +495,9 @@ function renderInfo(){
 }
 function flightNote(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return f.out.arr?'<li><b>'+esc(f.label)+'</b> '+esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>';return f.back.dep?'<li><b>'+esc(f.label)+'</b> '+esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f,k))+'</li>':'<li><b>'+esc(f.label)+'</b> 항공편 미입력</li>'}).join("");
  return '<div class="move" style="background:var(--soft);border-color:transparent"><b>'+(i===0?"도착·합류":"출국")+'</b><ul style="margin:4px 0 0;padding-left:1.1em">'+rows+'</ul><button type="button" class="btn ghost" data-goinfo style="margin-top:6px;min-height:36px">항공편 정보 보기</button></div>'}
+function renderOv(){document.getElementById("ovList").innerHTML=DAYS.map((d,i)=>{const x=dayInfo(i),st=stepsOf(i);return '<li class="'+(i===day?"on":"")+'"><button data-ov="'+i+'"><span class="od">'+(i+1)+'일차<small>'+d.d+' ('+d.w+')</small></span><span><span class="ot">'+esc(x.title)+'</span> '+dayWx(i)+'<span class="op" style="display:block">'+st.map(s=>esc(s.title)).join(" → ")+'</span></span></button></li>'}).join("")}
 function renderPlan(){
+ renderOv();
  const x=dayInfo(day),st=stepsOf(day);
  document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">'+dayWx(day)+'1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+
  '<div class="row" style="margin-top:8px"><button class="btn ghost" id="pToggle" style="flex:0 0 auto;min-height:40px">'+(pEdit?"수정 완료":"일정 수정")+'</button>'+(pEdit?'<button class="btn ghost" id="pAdd" style="flex:0 0 auto;min-height:40px">항목 추가</button><button class="btn ghost" id="dEdit" style="flex:0 0 auto;min-height:40px">제목·이동·알아두기 수정</button>':'')+'</div>'+
@@ -532,6 +549,8 @@ S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk
 function tab(t){if(!["plan","wx","food","money","info","talk","pack"].includes(t))t="plan";document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
+document.getElementById("ovList").onclick=e=>{const b=e.target.closest("[data-ov]");if(!b)return;day=+b.dataset.ov;renderRoute();renderPlan();document.getElementById("planBody").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+{const ob=document.getElementById("ovBox");if(ls.get("mt-ov",true)===false)ob.open=false;ob.addEventListener("toggle",()=>ls.set("mt-ov",ob.open))}
 document.getElementById("route").onclick=e=>{const b=e.target.closest(".stop");if(!b)return;day=+b.dataset.d;renderRoute();renderPlan();tab("plan");if(location.hash&&location.hash!=="#plan")location.hash="plan"};
 function fxLabel(){const el=document.getElementById("fxStat");if(rateAuto){el.textContent=FX?"실시간 환율 ("+new Date(FX.t*1000).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" 기준)":"환율 불러오는 중";}else{el.innerHTML='직접 입력 중 · <button type="button" class="btn ghost" id="fxAuto" style="min-height:32px;padding:2px 10px">자동으로</button>';document.getElementById("fxAuto").onclick=()=>{rateAuto=true;ls.set("mt-rateAuto",true);if(FX){rate=FX.r;document.getElementById("rate").value=rate}fxLabel();renderMoney();loadFx()}}}
 async function loadFx(){try{let ok=false,r=await fetch("https://open.er-api.com/v6/latest/JPY"),j;if(r.ok){j=await r.json();if(j.rates&&j.rates.KRW)FX={r:Math.round(j.rates.KRW*1000)/10,t:j.time_last_update_unix};ok=true}
