@@ -103,7 +103,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .pc .pr{font-size:14px;color:var(--mut)}
 .secth{font-size:24px;margin:8px 0 2px}
 .show{position:fixed;inset:0;z-index:20;background:var(--or);color:var(--orInk);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;cursor:pointer}
-.show[hidden]{display:none}
+.show[hidden],#toast[hidden],#eCancel[hidden]{display:none!important}
 .show .ja{font-size:clamp(32px,9vw,64px);font-weight:700;line-height:1.3}
 .show .ko{font-size:18px;font-weight:700;margin-top:18px}
 .show .x{position:absolute;top:16px;right:16px;font-weight:700}
@@ -200,13 +200,14 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
         <div id="catBars" class="bal"></div>
       </div>
       <form class="panel" id="eform" autocomplete="off">
-        <h3 style="font-size:22px">지출 추가</h3>
+        <h3 style="font-size:22px" id="eTitle">지출 추가</h3>
         <label for="eDesc">내용</label><input id="eDesc" placeholder="예: 카도야 저녁, 노면전차" required>
         <div class="row">
           <div><label for="eAmt">금액 (엔)</label><input id="eAmt" type="number" inputmode="numeric" min="1" placeholder="3200" required></div>
           <div><label for="eCat">분류</label><select id="eCat"><option>식비</option><option>교통</option><option>입장료</option><option>쇼핑</option><option>숙박</option><option>기타</option></select></div>
         </div>
-        <button class="btn" type="submit">추가</button>
+        <button class="btn" type="submit" id="eSave">추가</button>
+        <button class="btn ghost" type="button" id="eCancel" hidden style="width:100%;margin-top:8px;min-height:44px">수정 취소</button>
         <div class="status" id="dbStat"></div>
       </form>
     </div>
@@ -249,6 +250,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
     </form>
   </section>
 </main>
+<div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;width:min(92vw,460px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)"><span style="flex:1;font-weight:600"></span><button class="btn" style="width:auto;margin:0;min-height:40px">되돌리기</button></div>
 <div class="show" id="show" hidden role="dialog" aria-label="크게 보기"><span class="x">닫기</span><div class="ja jp" id="sJa"></div><div class="ko" id="sKo"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -357,7 +359,7 @@ function renderMoney(){
  document.getElementById("totK").textContent="약 "+won(tot);
  const cats={};ex.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+(+e.amt||0));
  const cm=Math.max(1,...Object.values(cats));document.getElementById("catBars").innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(c=>'<b>'+esc(c[0])+'</b><div class="bar"><i style="width:'+(c[1]/cm*100)+'%"></i></div><span class="money">'+yen(c[1])+'</span>').join("");
- document.getElementById("elist").innerHTML=ex.length?ex.map(e=>'<li><div><div style="font-weight:700">'+esc(e.desc)+'</div><div class="m">'+esc(e.cat)+'</div></div><div style="text-align:right"><div class="money" style="font-weight:800">'+yen(+e.amt||0)+'</div><div class="m money">'+won(+e.amt||0)+'</div></div><button class="btn ghost" data-del="'+esc(e.id)+'">삭제</button></li>').join(""):'<li class="empty">첫 지출을 추가해 보세요. 쓴 돈이 모두 합산돼요.</li>';
+ document.getElementById("elist").innerHTML=ex.length?ex.map(e=>'<li><div><div style="font-weight:700">'+esc(e.desc)+'</div><div class="m">'+esc(e.cat)+'</div></div><div style="text-align:right"><div class="money" style="font-weight:800">'+yen(+e.amt||0)+'</div><div class="m money">'+won(+e.amt||0)+'</div></div><div class="ed" style="margin:0;flex-direction:column"><button class="btn ghost" data-eed="'+esc(e.id)+'">수정</button><button class="btn ghost" data-del="'+esc(e.id)+'">삭제</button></div></li>').join(""):'<li class="empty">첫 지출을 추가해 보세요. 쓴 돈이 모두 합산돼요.</li>';
 }
 function renderTalk(){document.getElementById("phrases").innerHTML=PH.map(g=>'<h2 class="secth">'+g[0]+'</h2><div class="phr">'+g[1].map(p=>'<button class="pc" data-ja="'+p[1]+'" data-ko="'+p[0]+'"><div class="ko">'+p[0]+'</div><div class="ja jp">'+p[1]+'</div><div class="pr">'+p[2]+'</div></button>').join("")+'</div>').join("")}
 function allItems(){return PACK.map(g=>[g[0],g[1].map(t=>({id:"b"+[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36),t}))]).concat([["추가한 물건",S.items.map(x=>({id:x.id,t:x.t,custom:1}))]])}
@@ -383,11 +385,17 @@ document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
 document.getElementById("route").onclick=e=>{const b=e.target.closest(".stop");if(!b)return;day=+b.dataset.d;renderRoute();renderPlan();tab("plan");if(location.hash&&location.hash!=="#plan")location.hash="plan"};
 document.getElementById("rate").oninput=e=>{rate=+e.target.value||900;ls.set("mt-rate",rate);renderMoney()};
+let eEdit=null,undoT=0;
+const eReset=()=>{eEdit=null;document.getElementById("eTitle").textContent="지출 추가";document.getElementById("eSave").textContent="추가";document.getElementById("eCancel").hidden=true;document.getElementById("eDesc").value="";document.getElementById("eAmt").value=""};
+document.getElementById("eCancel").onclick=eReset;
 document.getElementById("eform").onsubmit=e=>{e.preventDefault();const amt=+document.getElementById("eAmt").value,desc=document.getElementById("eDesc").value.trim();
- if(!(amt>0)||!desc)return;
- const x={id:id(),desc,amt,cat:document.getElementById("eCat").value,at:Date.now()};put("exp",x.id,x);
- document.getElementById("eDesc").value="";document.getElementById("eAmt").value="";stat("추가했어요: "+desc+" "+yen(amt))};
-document.getElementById("elist").onclick=e=>{const b=e.target.closest("[data-del]");if(b)put("exp",b.dataset.del,null)};
+ if(!(amt>0)||!desc)return;const old=eEdit&&S.exp.find(x=>x.id===eEdit);
+ const x={id:old?old.id:id(),desc,amt,cat:document.getElementById("eCat").value,at:old?old.at||Date.now():Date.now()};put("exp",x.id,x);
+ stat((old?"수정했어요: ":"추가했어요: ")+desc+" "+yen(amt));eReset()};
+const toast=document.getElementById("toast");
+document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-eed]");if(ed){const x=S.exp.find(v=>v.id===ed.dataset.eed);if(!x)return;eEdit=x.id;document.getElementById("eTitle").textContent="지출 수정";document.getElementById("eSave").textContent="수정 저장";document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").value=x.desc;document.getElementById("eAmt").value=x.amt;document.getElementById("eCat").value=x.cat;document.getElementById("eform").scrollIntoView({block:"nearest"});document.getElementById("eAmt").focus();return}
+ const b=e.target.closest("[data-del]");if(!b)return;const x=S.exp.find(v=>v.id===b.dataset.del);if(!x)return;if(eEdit===x.id)eReset();put("exp",x.id,null);
+ toast.querySelector("span").textContent="삭제했어요: "+x.desc+" "+yen(+x.amt||0);toast.hidden=false;toast.querySelector("button").onclick=()=>{put("exp",x.id,{...x});toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,7000)};
 document.getElementById("packList").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){put("items",r.dataset.rm,null);return}const b=e.target.closest(".ck");if(!b)return;const k=b.dataset.it;put("chk",k,{done:!S.chk[k]})};
 document.getElementById("addItem").onsubmit=e=>{e.preventDefault();const v=document.getElementById("newItem").value.trim();if(!v)return;const x={id:"c"+id(),t:v};put("items",x.id,x);document.getElementById("newItem").value=""};
 document.getElementById("fDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
