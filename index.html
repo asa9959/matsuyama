@@ -221,6 +221,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .tl>li:only-child .rail::before{display:none}
 .tl .rail i{position:absolute;top:11px;left:50%;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--bg);border:3.5px solid var(--or)}
 .tl .c{padding:7px 0 16px}
+.tl .ml .rail i{background:var(--gr);border-color:var(--gr)}.tl .ml .k{color:var(--gr)}
 .tl .k{font-size:13px;font-weight:800;color:var(--or);margin-right:6px}
 .tl .t{font-weight:700;font-size:16px}
 .tl .n{color:var(--mut);font-size:15px}
@@ -588,13 +589,25 @@ function setMap(st){const pl=[];st.forEach(s=>maps(s.maps).forEach(m=>{if(!pl.so
  el.innerHTML='<div class="dmap"><h3 style="font-size:22px;margin-bottom:4px">이날 동선 지도</h3><p class="status" style="margin:0 0 8px">구간을 고르면 그 구간의 대중교통 경로와 시간이 나와요.</p><div class="chips" style="margin-bottom:10px">'+legs.map(i=>'<button type="button" class="chip" data-leg="'+i+'" aria-pressed="'+(i===0)+'">'+(i+1)+'. '+esc(P[i][0])+' → '+esc(P[i+1][0])+'</button>').join("")+'<button type="button" class="chip" data-leg="-1" aria-pressed="false">전체 위치 보기</button></div><div class="box"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="이날 동선 지도" src="'+esc(legSrc(0))+'"></iframe></div><p class="status lnote" style="margin-top:6px"></p>'+
  '<div class="krw" style="font-size:14px;margin-top:6px">구글맵 앱에서 대중교통 길찾기 열기</div><div class="maps">'+legs.map(i=>'<a href="'+esc("https://www.google.com/maps/dir/?api=1&travelmode=transit&origin="+E(q[i])+"&destination="+E(q[i+1]))+'" target="_blank" rel="noopener">'+(i+1)+'. '+esc(P[i][0])+' → '+esc(P[i+1][0])+'</a>').join("")+'</div></div>';
  el.querySelector(".chips").onclick=e=>{const b=e.target.closest("[data-leg]");if(b)pickLeg(+b.dataset.leg)};pickLeg(0)}
+/* 식당 탭의 식당을 일정 타임라인에 끼워 넣기 (끼니별로 묶음) */
+const SLOT={"아침":"08:00","점심":"12:00","간식":"15:00","저녁":"18:00"};
+function mealsAt(st){const fs=foods().filter(f=>+f.day===day&&!st.some(s=>(s.title||"").includes(f.name)));const g={};fs.forEach(f=>(g[f.meal]||(g[f.meal]=[])).push(f));
+ const timed=st.some(s=>s.time),n=st.length;
+ return Object.keys(g).sort((a,b)=>(MO[a]??9)-(MO[b]??9)).map(m=>{let pos;
+  if(timed){pos=st.findIndex(s=>s._t&&s._t>(SLOT[m]||"12:00"));if(pos<0)pos=n}
+  else pos=m==="아침"?0:m==="점심"?Math.ceil(n/2):m==="간식"?Math.min(n,Math.ceil(n/2)+1):n;
+  return {m,pos,fs:g[m]}})}
+function mealsHtml(st,k){return mealsAt(st).filter(x=>x.pos===k).map(x=>{const mp=x.fs.filter(f=>f.name!=="호텔 조식"||f.map).map(f=>[f.name,f.map||f.name+" 松山"]);
+ const ml=mp.length===1?'<a class="mlink" href="'+esc(M(mp[0][1]))+'" target="_blank" rel="noopener">지도</a>':mp.length>1?'<details class="mp"><summary>지도 '+mp.length+'곳</summary><div class="maps">'+mp.map(m=>'<a href="'+esc(M(m[1]))+'" target="_blank" rel="noopener">'+esc(m[0])+'</a>').join("")+'</div></details>':'';
+ const notes=x.fs.filter(f=>f.note).map(f=>(x.fs.length>1?esc(f.name)+': ':'')+esc(f.note));
+ return '<li class="ml"><div class="tt"></div><div class="rail"><i></i></div><div class="c"><span class="k">'+esc(x.m)+'</span><span class="t">'+x.fs.map(f=>esc(f.name)).join(" 또는 ")+'</span>'+ml+(notes.length?'<div class="n">'+notes.join("<br>")+'</div>':'')+(pEdit?'<div class="ed"><button class="btn ghost" data-gofood>식당 탭에서 수정</button></div>':'')+'</div></li>'}).join("")}
 function renderPlan(){
  const x=dayInfo(day),st=sortT(stepsOf(day));
  document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">'+dayWx(day)+'1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+jmaLine(day)+rainNote(day)+
  '<div class="row" style="margin-top:8px"><button class="btn ghost" id="pToggle" style="flex:0 0 auto;min-height:40px">'+(pEdit?"수정 완료":"일정 수정")+'</button>'+(pEdit?'<button class="btn ghost" id="pAdd" style="flex:0 0 auto;min-height:40px">항목 추가</button><button class="btn ghost" id="dEdit" style="flex:0 0 auto;min-height:40px">제목·이동·알아두기 수정</button>':'')+'</div>'+
- flightNote(day)+'<ol class="tl'+(st.some(v=>v.time)?'':' nt')+'">'+(st.length?st.map((s,k)=>{const mp=maps(s.maps);const ml=mp.length===1?'<a class="mlink" href="'+esc(M(mp[0][1]))+'" target="_blank" rel="noopener">지도</a>':mp.length>1?'<details class="mp"><summary>지도 '+mp.length+'곳</summary><div class="maps">'+mp.map(m=>'<a href="'+esc(M(m[1]))+'" target="_blank" rel="noopener">'+esc(m[0])+'</a>').join("")+'</div></details>':'';
+ flightNote(day)+'<ol class="tl'+(st.some(v=>v.time)?'':' nt')+'">'+(st.length||mealsAt(st).length?st.map((s,k)=>{const mp=maps(s.maps);const ml=mp.length===1?'<a class="mlink" href="'+esc(M(mp[0][1]))+'" target="_blank" rel="noopener">지도</a>':mp.length>1?'<details class="mp"><summary>지도 '+mp.length+'곳</summary><div class="maps">'+mp.map(m=>'<a href="'+esc(M(m[1]))+'" target="_blank" rel="noopener">'+esc(m[0])+'</a>').join("")+'</div></details>':'';
   return '<li><div class="tt">'+esc(s.time||"")+'</div><div class="rail"><i></i></div><div class="c"><span class="k">'+esc(s.kind)+'</span><span class="t">'+esc(s.title)+'</span>'+ml+(s.note?'<div class="n">'+esc(s.note)+'</div>':"")+
- (pEdit?'<div class="ed"><button class="btn ghost" data-pe="'+esc(s.id)+'">수정</button><button class="btn ghost" data-pd="'+esc(s.id)+'">삭제</button>'+(!s.time&&k>0?'<button class="btn ghost" data-pu="'+esc(s.id)+'">위로</button>':'')+(!s.time&&k<st.length-1?'<button class="btn ghost" data-pw="'+esc(s.id)+'">아래로</button>':'')+'</div>':'')+'</div></li>'}).join(""):'<li style="display:block" class="empty">이날 일정이 비어 있어요.</li>')+'</ol>';
+ (pEdit?'<div class="ed"><button class="btn ghost" data-pe="'+esc(s.id)+'">수정</button><button class="btn ghost" data-pd="'+esc(s.id)+'">삭제</button>'+(!s.time&&k>0?'<button class="btn ghost" data-pu="'+esc(s.id)+'">위로</button>':'')+(!s.time&&k<st.length-1?'<button class="btn ghost" data-pw="'+esc(s.id)+'">아래로</button>':'')+'</div>':'')+'</div></li>'}).map((h,k)=>mealsHtml(st,k)+h).join("")+mealsHtml(st,st.length):'<li style="display:block" class="empty">이날 일정이 비어 있어요.</li>')+'</ol>';
  const tg=(day+1)+"일차",dc=CPN.filter(c=>c[3]===tg),used=CPN.filter(c=>S.cpn[c[0]]&&S.cpn[c[0]].done),sv=used.reduce((a,c)=>a+c[2]*4,0),all=CPN.reduce((a,c)=>a+c[2]*4,0);
  const cpBox=dc.length?'<div class="panel" style="margin-top:18px"><h3 style="font-size:22px">이날 쓸 쿠폰북 · '+dc.length+'개</h3><p class="status" style="margin:2px 0 4px">'+(day===0?'공항 1층 인포메이션에서 여권을 보여주고 1인 1세트 받기. ':'')+'매표소에서 쿠폰과 여권을 함께 보여주세요.</p>'+dc.map(c=>{const d=!!(S.cpn[c[0]]&&S.cpn[c[0]].done);return '<div class="cp'+(d?" done":"")+'"><button class="ck" data-cp="'+c[0]+'" aria-pressed="'+d+'" aria-label="'+c[1]+' 사용">✓</button><span class="t">'+c[1]+'</span><span class="v">'+(c[2]?'무료 · 1인 '+yen(c[2]):'할인')+'</span></div>'}).join("")+'<div class="prog" style="margin-top:10px"><div>전체 사용 '+used.length+' / '+CPN.length+'</div><div>아낀 돈 <span class="money">'+yen(sv)+'</span> <span class="krw">/ '+yen(all)+' (4인)</span></div></div>'+(day===1?'<p class="status">우치코자는 장기 휴관 중이에요.</p>':'')+'</div>':'';
  document.getElementById("planMore").innerHTML=cpBox+(x.move?'<details class="fold" data-f="move"'+(foldOpen.move?" open":"")+'><summary>이동 경로</summary><div>'+esc(x.move)+'</div></details>':'')+
@@ -676,7 +689,7 @@ document.getElementById("fform").onsubmit=e=>{e.preventDefault();const g=k=>docu
 document.getElementById("foodList").onclick=e=>{const a=e.target.closest("[data-fe]"),d=e.target.closest("[data-fd]");if(a){openF(foods().find(f=>f.id===a.dataset.fe))}if(d){const k=d.dataset.fd,f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(JSON.stringify(S.food[k])):null;if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",k,null);undo("삭제했어요: "+(f?f.name:"식당"),()=>put("food",k,prev))}};
 document.getElementById("pDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.querySelectorAll(".pcancel").forEach(b=>b.onclick=()=>{b.closest("form").hidden=true});
-document.getElementById("planBody").onclick=e=>{const t=e.target.closest("button");if(!t)return;if(t.hasAttribute("data-goinfo")){location.hash="info";tab("info");return}const st=sortT(stepsOf(day)),f=k=>st.find(x=>x.id===t.dataset[k]);
+document.getElementById("planBody").onclick=e=>{const t=e.target.closest("button");if(!t)return;if(t.hasAttribute("data-goinfo")){location.hash="info";tab("info");return}if(t.hasAttribute("data-gofood")){location.hash="food";tab("food");return}const st=sortT(stepsOf(day)),f=k=>st.find(x=>x.id===t.dataset[k]);
  if(t.id==="pToggle"){pEdit=!pEdit;if(!pEdit){document.getElementById("pform").hidden=true;document.getElementById("dform").hidden=true}renderPlan()}
  else if(t.id==="pAdd")openP(null);else if(t.id==="dEdit")openD();
  else if(t.dataset.pe)openP(f("pe"));
