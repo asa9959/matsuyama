@@ -221,6 +221,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(
 .tl>li:only-child .rail::before{display:none}
 .tl .rail i{position:absolute;top:11px;left:50%;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--bg);border:3.5px solid var(--or)}
 .tl .c{padding:7px 0 16px}
+.tl .ed.fe{align-items:center}.tl .ed.fe span{font-size:14px;font-weight:700;margin-right:2px}
 .tl .ml .rail i{background:var(--gr);border-color:var(--gr)}.tl .ml .k{color:var(--gr)}
 .tl .k{font-size:13px;font-weight:800;color:var(--or);margin-right:6px}
 .tl .t{font-weight:700;font-size:16px}
@@ -282,7 +283,6 @@ body.mini-on #dayMap{top:116px}
 <nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-t="plan">일정</button>
   <button class="tab" role="tab" data-t="wx">날씨</button>
-  <button class="tab" role="tab" data-t="food">식당</button>
   <button class="tab" role="tab" data-t="money">지출</button>
   <button class="tab" role="tab" data-t="info">정보</button>
 </div></nav>
@@ -304,6 +304,17 @@ body.mini-on #dayMap{top:116px}
       <label for="pMaps">지도 장소 (한 줄에 하나, "이름 : 검색어" 또는 장소 이름만)</label>
       <textarea id="pMaps" rows="3" placeholder="마쓰야마 성 : 松山城"></textarea>
       <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost pcancel" style="flex:0 0 auto;min-height:46px">취소</button></div>
+    </form>
+    <form class="panel" id="fform" hidden autocomplete="off" style="margin-top:14px">
+      <h3 style="font-size:22px" id="fTitle">식당 추가</h3>
+      <div class="row">
+        <div><label for="fDay">날짜</label><select id="fDay"></select></div>
+        <div><label for="fMeal">식사</label><select id="fMeal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></div>
+      </div>
+      <label for="fName">식당 이름</label><input id="fName" required placeholder="예: 카도야 도고점">
+      <label for="fNote">메뉴·메모</label><input id="fNote" placeholder="예: 도미밥, 자코텐 / 예약함 / 대기 김">
+      <label for="fMap">지도 검색어 (비우면 식당 이름으로 검색)</label><input id="fMap" placeholder="예: かどや 道後店">
+      <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost" id="fCancel" style="flex:0 0 auto;min-height:46px">취소</button></div>
     </form>
     <form class="panel" id="dform" hidden autocomplete="off" style="margin-top:14px">
       <h3 style="font-size:22px">하루 정보 수정</h3>
@@ -328,23 +339,6 @@ body.mini-on #dayMap{top:116px}
     <p class="status" style="margin-top:0">평년 기준 대략값이에요. 위의 실시간 예보가 더 정확해요.</p>
     <div class="maps" style="margin-top:6px"><a href="https://www.google.com/search?q=%EB%A7%88%EC%93%B0%EC%95%BC%EB%A7%88+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">구글 날씨</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=380000" target="_blank" rel="noopener">일본 기상청 에히메현 예보</a></div>
     <p class="status">날씨 데이터: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo</a> (마쓰야마 시내 기준, 15분마다 새로고침)</p>
-  </section>
-  <section class="pane" id="food">
-    <div class="row" style="align-items:center;margin-bottom:6px"><h2 style="font-size:clamp(28px,5vw,36px);flex:1 1 auto">날짜별 식당</h2><button class="btn" id="fNew" style="flex:0 0 auto;width:auto;margin:0">식당 추가</button></div>
-    <form class="panel" id="fform" hidden autocomplete="off" style="margin:12px 0">
-      <h3 style="font-size:22px" id="fTitle">식당 추가</h3>
-      <div class="row">
-        <div><label for="fDay">날짜</label><select id="fDay"></select></div>
-        <div><label for="fMeal">식사</label><select id="fMeal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select></div>
-      </div>
-      <label for="fName">식당 이름</label><input id="fName" required placeholder="예: 카도야 도고점">
-      <label for="fNote">메뉴·메모</label><input id="fNote" placeholder="예: 도미밥, 자코텐 / 예약함 / 대기 김">
-      <label for="fMap">지도 검색어 (비우면 식당 이름으로 검색)</label><input id="fMap" placeholder="예: かどや 道後店">
-      <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost" id="fCancel" style="flex:0 0 auto;min-height:46px">취소</button></div>
-    </form>
-    <div id="foodList"></div>
-    <h3 style="font-size:24px;margin-top:28px">꼭 먹어볼 것</h3>
-    <div class="chips" style="margin-top:8px"><span class="chip" style="cursor:default">타이메시 (우와지마식 회덮밥)</span><span class="chip" style="cursor:default">타이메시 (마쓰야마식 솥밥)</span><span class="chip" style="cursor:default">나베야키 우동</span><span class="chip" style="cursor:default">자코텐</span><span class="chip" style="cursor:default">고시키 소면</span><span class="chip" style="cursor:default">수도꼭지 귤 주스</span><span class="chip" style="cursor:default">봇짱 당고</span><span class="chip" style="cursor:default">기리노모리 다이후쿠</span></div>
   </section>
   <section class="pane" id="money">
         <div class="grid2">
@@ -407,6 +401,8 @@ body.mini-on #dayMap{top:116px}
     </div>
 
 
+    <h2 class="secth" style="margin-top:26px">꼭 먹어볼 것</h2>
+    <div class="chips" style="margin-top:8px"><span class="chip" style="cursor:default">타이메시 (우와지마식 회덮밥)</span><span class="chip" style="cursor:default">타이메시 (마쓰야마식 솥밥)</span><span class="chip" style="cursor:default">나베야키 우동</span><span class="chip" style="cursor:default">자코텐</span><span class="chip" style="cursor:default">고시키 소면</span><span class="chip" style="cursor:default">수도꼭지 귤 주스</span><span class="chip" style="cursor:default">봇짱 당고</span><span class="chip" style="cursor:default">기리노모리 다이후쿠</span></div>
       <h2 class="secth" style="margin-top:26px">비상 연락처</h2>
     <ul class="sos">
       <li class="em"><div><b>구급차 · 화재</b><small>일본 전역, 무료</small></div><a href="tel:119">119</a></li>
@@ -600,11 +596,11 @@ function mealsAt(st){const fs=foods().filter(f=>+f.day===day&&!st.some(s=>(s.tit
 function mealsHtml(st,k){return mealsAt(st).filter(x=>x.pos===k).map(x=>{const mp=x.fs.filter(f=>f.name!=="호텔 조식"||f.map).map(f=>[f.name,f.map||f.name+" 松山"]);
  const ml=mp.length===1?'<a class="mlink" href="'+esc(M(mp[0][1]))+'" target="_blank" rel="noopener">지도</a>':mp.length>1?'<details class="mp"><summary>지도 '+mp.length+'곳</summary><div class="maps">'+mp.map(m=>'<a href="'+esc(M(m[1]))+'" target="_blank" rel="noopener">'+esc(m[0])+'</a>').join("")+'</div></details>':'';
  const notes=x.fs.filter(f=>f.note).map(f=>(x.fs.length>1?esc(f.name)+': ':'')+esc(f.note));
- return '<li class="ml"><div class="tt"></div><div class="rail"><i></i></div><div class="c"><span class="k">'+esc(x.m)+'</span><span class="t">'+x.fs.map(f=>esc(f.name)).join(" 또는 ")+'</span>'+ml+(notes.length?'<div class="n">'+notes.join("<br>")+'</div>':'')+(pEdit?'<div class="ed"><button class="btn ghost" data-gofood>식당 탭에서 수정</button></div>':'')+'</div></li>'}).join("")}
+ return '<li class="ml"><div class="tt"></div><div class="rail"><i></i></div><div class="c"><span class="k">'+esc(x.m)+'</span><span class="t">'+x.fs.map(f=>esc(f.name)).join(" 또는 ")+'</span>'+ml+(notes.length?'<div class="n">'+notes.join("<br>")+'</div>':'')+(pEdit?x.fs.map(f=>'<div class="ed fe"><span>'+esc(f.name)+'</span><button class="btn ghost" data-fe="'+esc(f.id)+'">수정</button><button class="btn ghost" data-fd="'+esc(f.id)+'">삭제</button></div>').join(""):'')+'</div></li>'}).join("")}
 function renderPlan(){
  const x=dayInfo(day),st=sortT(stepsOf(day));
  document.getElementById("planBody").innerHTML='<div class="dayhead"><h2>'+(day+1)+'일차 · '+esc(x.title)+'</h2><span class="date">'+dayWx(day)+'1월 '+x.d.split("/")[1]+'일 ('+x.w+')</span></div>'+jmaLine(day)+rainNote(day)+
- '<div class="row" style="margin-top:8px"><button class="btn ghost" id="pToggle" style="flex:0 0 auto;min-height:40px">'+(pEdit?"수정 완료":"일정 수정")+'</button>'+(pEdit?'<button class="btn ghost" id="pAdd" style="flex:0 0 auto;min-height:40px">항목 추가</button><button class="btn ghost" id="dEdit" style="flex:0 0 auto;min-height:40px">제목·이동·알아두기 수정</button>':'')+'</div>'+
+ '<div class="row" style="margin-top:8px"><button class="btn ghost" id="pToggle" style="flex:0 0 auto;min-height:40px">'+(pEdit?"수정 완료":"일정 수정")+'</button>'+(pEdit?'<button class="btn ghost" id="pAdd" style="flex:0 0 auto;min-height:40px">항목 추가</button><button class="btn ghost" id="fAdd" style="flex:0 0 auto;min-height:40px">식당 추가</button><button class="btn ghost" id="dEdit" style="flex:0 0 auto;min-height:40px">제목·이동·알아두기 수정</button>':'')+'</div>'+
  flightNote(day)+'<ol class="tl'+(st.some(v=>v.time)?'':' nt')+'">'+(st.length||mealsAt(st).length?st.map((s,k)=>{const mp=maps(s.maps);const ml=mp.length===1?'<a class="mlink" href="'+esc(M(mp[0][1]))+'" target="_blank" rel="noopener">지도</a>':mp.length>1?'<details class="mp"><summary>지도 '+mp.length+'곳</summary><div class="maps">'+mp.map(m=>'<a href="'+esc(M(m[1]))+'" target="_blank" rel="noopener">'+esc(m[0])+'</a>').join("")+'</div></details>':'';
   return '<li><div class="tt">'+esc(s.time||"")+'</div><div class="rail"><i></i></div><div class="c"><span class="k">'+esc(s.kind)+'</span><span class="t">'+esc(s.title)+'</span>'+ml+(s.note?'<div class="n">'+esc(s.note)+'</div>':"")+
  (pEdit?'<div class="ed"><button class="btn ghost" data-pe="'+esc(s.id)+'">수정</button><button class="btn ghost" data-pd="'+esc(s.id)+'">삭제</button>'+(!s.time&&k>0?'<button class="btn ghost" data-pu="'+esc(s.id)+'">위로</button>':'')+(!s.time&&k<st.length-1?'<button class="btn ghost" data-pw="'+esc(s.id)+'">아래로</button>':'')+'</div>':'')+'</div></li>'}).map((h,k)=>mealsHtml(st,k)+h).join("")+mealsHtml(st,st.length):'<li style="display:block" class="empty">이날 일정이 비어 있어요.</li>')+'</ol>';
@@ -614,15 +610,13 @@ function renderPlan(){
  (x.tips.length?'<details class="fold" data-f="tips"'+(foldOpen.tips?" open":"")+'><summary>알아두기 · '+x.tips.length+'개</summary><ul>'+x.tips.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></details>':'');
  setMap(st);renderNext();
 }
-function openP(s){pId=s?s.id:null;const g=k=>document.getElementById(k);document.getElementById("dform").hidden=true;g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:day;g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind:"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pform").hidden=false;g("pform").scrollIntoView({block:"nearest"});g("pText").focus()}
-function openD(){const x=dayInfo(day),g=k=>document.getElementById(k);document.getElementById("pform").hidden=true;g("dTitle").value=x.title;g("dShort").value=x.short;g("dMove").value=x.move||"";g("dTips").value=x.tips.join("\n");g("dform").hidden=false;g("dform").scrollIntoView({block:"nearest"});g("dTitle").focus()}
+function openP(s){pId=s?s.id:null;const g=k=>document.getElementById(k);g("fform").hidden=true;document.getElementById("dform").hidden=true;g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:day;g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind:"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pform").hidden=false;g("pform").scrollIntoView({block:"nearest"});g("pText").focus()}
+function openD(){const x=dayInfo(day),g=k=>document.getElementById(k);g("fform").hidden=true;document.getElementById("pform").hidden=true;g("dTitle").value=x.title;g("dShort").value=x.short;g("dMove").value=x.move||"";g("dTips").value=x.tips.join("\n");g("dform").hidden=false;g("dform").scrollIntoView({block:"nearest"});g("dTitle").focus()}
 const plain=s=>({day:+s.day,ord:+s.ord||0,time:s.time||"",kind:s.kind,title:s.title,note:s.note||"",maps:s.maps||""});
 function foods(){const ids=new Set(FOOD.map(f=>f.id));return FOOD.map(f=>({...f,...(S.food[f.id]||{})})).concat(Object.entries(S.food).filter(([k,v])=>!ids.has(k)&&v).map(([k,v])=>({...v,id:k}))).filter(f=>f&&!f.del&&f.name)}
-function renderFood(){const fs=foods();
- document.getElementById("foodList").innerHTML=DAYS.map((d,i)=>{const it=fs.filter(f=>+f.day===i).sort((a,b)=>(MO[a.meal]??9)-(MO[b.meal]??9));return '<div class="fday"><h3>'+(i+1)+'일차 · 1월 '+d.d.split("/")[1]+'일 ('+d.w+')</h3>'+(it.length?it.map(f=>'<div class="fi"><div class="meal">'+esc(f.meal)+'</div><div><div style="font-weight:700">'+esc(f.name)+'</div>'+(f.note?'<div class="n" style="color:var(--mut);font-size:15px">'+esc(f.note)+'</div>':'')+(f.name!=="호텔 조식"||f.map?'<div class="maps"><a href="'+esc(M(f.map||f.name+" 松山"))+'" target="_blank" rel="noopener">지도</a></div>':'')+'</div><div class="acts"><button class="btn ghost" data-fe="'+esc(f.id)+'">수정</button><button class="btn ghost" data-fd="'+esc(f.id)+'">삭제</button></div></div>').join(""):'<p class="empty" style="padding:8px 0">아직 정한 식당이 없어요.</p>')+'</div>'}).join("");
-}
+function renderFood(){}
 let fEdit=null;
-function openF(f){fEdit=f?f.id:null;const g=k=>document.getElementById(k);g("fTitle").textContent=f?"식당 수정":"식당 추가";g("fDay").value=f?f.day:day;g("fMeal").value=f?f.meal:"점심";g("fName").value=f?f.name:"";g("fNote").value=f?f.note||"":"";g("fMap").value=f?f.map||"":"";g("fform").hidden=false;g("fform").scrollIntoView({block:"nearest"});g("fName").focus()}
+function openF(f){fEdit=f?f.id:null;const g=k=>document.getElementById(k);g("pform").hidden=true;g("dform").hidden=true;g("fTitle").textContent=f?"식당 수정":"식당 추가";g("fDay").value=f?f.day:day;g("fMeal").value=f?f.meal:"점심";g("fName").value=f?f.name:"";g("fNote").value=f?f.note||"":"";g("fMap").value=f?f.map||"":"";g("fform").hidden=false;g("fform").scrollIntoView({block:"nearest"});g("fName").focus()}
 function chips(el,sel,multi){el.innerHTML=P.map(p=>'<button type="button" class="chip" data-p="'+p+'" aria-pressed="'+sel.includes(p)+'">'+p+'</button>').join("");el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;if(!multi)el.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed",multi?String(b.getAttribute("aria-pressed")!=="true"):"true")}}
 const picked=el=>[...el.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.p);
 const won=y=>Math.round(y*rate/100).toLocaleString("ko-KR")+"원";
@@ -655,7 +649,7 @@ async function put(col,key,val){
  renderMoney();renderPack();renderFood();renderInfo();renderRoute();renderPlan();
 }
 S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk",{})).map(([k,v])=>[k,Array.isArray(v)?v.length>0:!!v]));S.food=ls.get("mt-food",{});S.plan=ls.get("mt-plan",{});S.flt=ls.get("mt-flt",{});S.cpn=ls.get("mt-cpn",{});S.gift=ls.get("mt-gift",{});S.items=ls.get("mt-items",[]);
-function tab(t){if(!["plan","wx","food","money","info"].includes(t))t="plan";document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
+function tab(t){if(!["plan","wx","money","info"].includes(t))t="plan";document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t)}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
 document.getElementById("planMore").onclick=e=>{const b=e.target.closest("[data-cp]");if(b){const k=b.dataset.cp;put("cpn",k,{done:!(S.cpn[k]&&S.cpn[k].done)})}};
@@ -683,14 +677,13 @@ document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-ee
  const b=e.target.closest("[data-del]");if(!b)return;const x=S.exp.find(v=>v.id===b.dataset.del);if(!x)return;if(eEdit===x.id)eReset();put("exp",x.id,null);
  toast.querySelector("span").textContent="삭제했어요: "+x.desc+" "+yen(+x.amt||0);toast.hidden=false;toast.querySelector("button").onclick=()=>{put("exp",x.id,{...x});toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,7000)};
 document.getElementById("fDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
-document.getElementById("fNew").onclick=()=>openF(null);
 document.getElementById("fCancel").onclick=()=>{document.getElementById("fform").hidden=true};
 document.getElementById("fform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("fName"))return;const v={day:+g("fDay"),meal:g("fMeal"),name:g("fName"),note:g("fNote"),map:g("fMap")};put("food",fEdit||"u"+id(),v);document.getElementById("fform").hidden=true};
-document.getElementById("foodList").onclick=e=>{const a=e.target.closest("[data-fe]"),d=e.target.closest("[data-fd]");if(a){openF(foods().find(f=>f.id===a.dataset.fe))}if(d){const k=d.dataset.fd,f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(JSON.stringify(S.food[k])):null;if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",k,null);undo("삭제했어요: "+(f?f.name:"식당"),()=>put("food",k,prev))}};
+function foodDel(k){const f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(JSON.stringify(S.food[k])):null;if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",k,null);undo("삭제했어요: "+(f?f.name:"식당"),()=>put("food",k,prev))}
 document.getElementById("pDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.querySelectorAll(".pcancel").forEach(b=>b.onclick=()=>{b.closest("form").hidden=true});
-document.getElementById("planBody").onclick=e=>{const t=e.target.closest("button");if(!t)return;if(t.hasAttribute("data-goinfo")){location.hash="info";tab("info");return}if(t.hasAttribute("data-gofood")){location.hash="food";tab("food");return}const st=sortT(stepsOf(day)),f=k=>st.find(x=>x.id===t.dataset[k]);
- if(t.id==="pToggle"){pEdit=!pEdit;if(!pEdit){document.getElementById("pform").hidden=true;document.getElementById("dform").hidden=true}renderPlan()}
+document.getElementById("planBody").onclick=e=>{const t=e.target.closest("button");if(!t)return;if(t.hasAttribute("data-goinfo")){location.hash="info";tab("info");return}if(t.dataset.fe){openF(foods().find(f=>f.id===t.dataset.fe));return}if(t.dataset.fd){foodDel(t.dataset.fd);return}if(t.id==="fAdd"){openF(null);return}const st=sortT(stepsOf(day)),f=k=>st.find(x=>x.id===t.dataset[k]);
+ if(t.id==="pToggle"){pEdit=!pEdit;if(!pEdit){["pform","dform","fform"].forEach(k=>document.getElementById(k).hidden=true)}renderPlan()}
  else if(t.id==="pAdd")openP(null);else if(t.id==="dEdit")openD();
  else if(t.dataset.pe)openP(f("pe"));
  else if(t.dataset.pd){const s=f("pd"),prev=S.plan[s.id]?JSON.parse(JSON.stringify(S.plan[s.id])):null;if(STEPS.some(x=>x.id===s.id))put("plan",s.id,{...plain(s),del:true});else put("plan",s.id,null);undo("삭제했어요: "+s.title,()=>put("plan",s.id,prev))}
