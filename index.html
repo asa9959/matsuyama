@@ -349,6 +349,17 @@ body.mini-on #foodMap{top:116px}
 .mtog small{color:var(--mut);font-weight:600;font-size:13px;margin-left:6px}
 .appbtn{display:block;margin-top:8px;padding:11px 14px;border-radius:12px;background:var(--gr);color:light-dark(#fff,#0f1d17);text-align:center;font-weight:800;text-decoration:none}
 @media(min-width:820px){#dayMap .mtog{display:none}}
+.isec{margin-top:18px;border-top:1px solid var(--line)}
+.isec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:12px 0 4px}
+.isec>summary::-webkit-details-marker{display:none}
+.isec>summary .secth{margin:0}
+.ichev::after{content:"펼치기 ▾";font-size:14px;color:var(--mut);font-weight:700}
+.isec[open] .ichev::after{content:"접기 ▴"}
+.isec[open]{padding-bottom:6px}
+.ish{font:800 15px "Noto Sans KR",sans-serif;color:var(--mut);margin:14px 0 6px}
+.lbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.lbtns a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:800;text-decoration:none}
+.lbtns a small{display:block;color:var(--mut);font-weight:600;font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -413,7 +424,7 @@ body.mini-on #foodMap{top:116px}
     <h2 class="secth">날씨</h2>
     <div id="wxBody"><p class="status">날씨를 불러오는 중이에요…</p></div>
     <div class="maps" style="margin-top:6px"><a href="https://www.google.com/search?q=%EB%A7%88%EC%93%B0%EC%95%BC%EB%A7%88+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">구글 날씨</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=380000" target="_blank" rel="noopener">일본 기상청 에히메현 예보</a></div>
-    <h2 class="secth" style="margin-top:26px">항공편</h2>
+    <details class="isec" data-k="flt"><summary><h2 class="secth">항공편</h2><span class="ichev"></span></summary>
     <div id="flights" class="grid2" style="margin-top:10px"></div>
     <form class="panel" id="flform" hidden autocomplete="off" style="margin-top:14px">
       <h3 style="font-size:22px" id="flTitle">항공편 수정</h3>
@@ -431,10 +442,27 @@ body.mini-on #foodMap{top:116px}
       <div id="flPick" style="margin-top:12px"><div class="krw" style="font-size:14px">제주항공 인천 노선 시간으로 바로 채우기</div><div class="chips" style="margin-top:6px"><button type="button" class="chip" data-pk="out:07:00:08:35">가는 편 07:00→08:35</button><button type="button" class="chip" data-pk="out:13:05:14:40">가는 편 13:05→14:40</button><button type="button" class="chip" data-pk="back:09:35:11:20">오는 편 09:35→11:20</button><button type="button" class="chip" data-pk="back:15:40:17:35">오는 편 15:40→17:35</button></div></div>
       <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost pcancel" style="flex:0 0 auto;min-height:46px">취소</button></div>
     </form>
+    </details>
+    <details class="isec" data-k="sh"><summary><h2 class="secth">셔틀버스</h2><span class="ichev"></span></summary>
     <p class="status">셔틀은 항공사 인바운드 이용객 전용 무료 버스예요(2026.10.25~2027.3.27 시간표). 예약 없이 한국 여권을 보여주고 선착순 탑승. 도로 사정에 따라 늦을 수 있으니 여유 있게 나가세요. 만석이거나 놓치면 공항 리무진(편도 1,000엔).</p>
-    <h3 style="font-size:22px;margin-top:20px">셔틀버스 시간표</h3>
     <div id="shTables"></div>
 
+    </details>
+    <details class="isec" data-k="train"><summary><h2 class="secth">열차 · 우치코/오즈</h2><span class="ichev"></span></summary>
+      <p class="status" style="margin-top:4px">2일차(1/7 목) JR 특급 <b>우와카이(宇和海)</b> · 우치코·오즈 1일 패스로 특급 자유석 이용</p>
+      <h3 class="ish">지금 운행 상황 (실시간)</h3>
+      <div class="lbtns">
+        <a href="https://www.jr-shikoku.co.jp/info/" target="_blank" rel="noopener">🚦 JR시코쿠 운행정보<small>지연·운휴 공식 안내</small></a>
+        <a href="https://transit.yahoo.co.jp/traininfo/area/9/" target="_blank" rel="noopener">📢 시코쿠 노선 운행정보<small>Yahoo! 일본</small></a>
+      </div>
+      <h3 class="ish">1/7 시간표 (구간별)</h3>
+      <div class="lbtns">
+        <a href="https://ekitan.com/ko/planner/limited-express/section/exm-110507/exs-110507001/sf-7282/st-7088?dt=20270107" target="_blank" rel="noopener">① 마쓰야마 → 우치코<small>에키탄 특급 시간표 (한국어)</small></a>
+        <a href="https://transit.yahoo.co.jp/search/result?from=%E5%86%85%E5%AD%90&to=%E4%BC%8A%E4%BA%88%E5%A4%A7%E6%B4%B2&y=2027&m=01&d=07&hh=12&m1=0&m2=0&type=1" target="_blank" rel="noopener">② 우치코 → 이요오즈<small>Yahoo! 환승 안내</small></a>
+        <a href="https://transit.yahoo.co.jp/search/result?from=%E4%BC%8A%E4%BA%88%E5%A4%A7%E6%B4%B2&to=%E6%9D%BE%E5%B1%B1%28%E6%84%9B%E5%AA%9B%E7%9C%8C%29&y=2027&m=01&d=07&hh=15&m1=0&m2=0&type=1" target="_blank" rel="noopener">③ 이요오즈 → 마쓰야마<small>Yahoo! 환승 안내</small></a>
+      </div>
+      <p class="status">우치코↔이요오즈는 특급으로 약 10분이에요. 특급이 1~2시간에 1대라 돌아오는 열차 시간을 미리 정해두세요.</p>
+    </details>
     <h2 class="secth" style="margin-top:26px">숙소</h2>
     <div class="panel hotel" style="margin-top:10px">
       <div style="font-weight:800;font-size:18px">REF 마쓰야마시역 바이 베셀 호텔</div>
@@ -701,6 +729,7 @@ const ZS=["1","1.15","1.3"],ZL=["보통","크게","최대"];let zCur=(()=>{try{c
 const applyZ=z=>{zCur=z;document.body.style.zoom=z==="1"?"":z;const i=ZS.indexOf(z),b=document.getElementById("zBtn");b.innerHTML='<span class="za">가</span><span class="zb">가</span> '+ZL[i];b.setAttribute("aria-label","글자 크기: "+ZL[i]+", 눌러서 바꾸기")};
 applyZ(zCur);
 document.getElementById("zBtn").onclick=()=>{const z=ZS[(ZS.indexOf(zCur)+1)%ZS.length];try{localStorage.setItem("mt-z",z)}catch(x){}applyZ(z)};
+{const IS=ls.get("mt-isec",{});document.querySelectorAll("details.isec").forEach(d=>{if(IS[d.dataset.k])d.open=true;d.addEventListener("toggle",()=>{IS[d.dataset.k]=d.open;ls.set("mt-isec",IS)})})}
 function sheetClose(){["pform","fform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true}
 function sheetOpen(id){sheetClose();document.getElementById("scrim").hidden=false;const f=document.getElementById(id);f.hidden=false;f.scrollTop=0}
 function openP(s,d){pId=s?s.id:null;const g=k=>document.getElementById(k);g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:(d??0);g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind||"":"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pDel").hidden=!s;sheetOpen("pform")}
