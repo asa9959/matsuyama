@@ -643,7 +643,7 @@ function mealsAt(st,dd){if(dd==null)dd=day;const fs=foods().filter(f=>hasDay(f)&
   else pos=m==="아침"?0:m==="점심"?Math.ceil(n/2):m==="간식"?Math.min(n,Math.ceil(n/2)+1):n;
   return {m,pos,fs:g[m]}})}
 const ck=k=>!!S.chk[k];
-let mapDay=day,mapFocus=null,mapSrcNow="",mapLeg=0,mapMode=(()=>{try{return localStorage.getItem("mt-mm")==="w"?"w":"r"}catch(e){return "r"}})();
+let mapDay=day,mapFocus=null,mapSrcNow="",mapMode=(()=>{try{return localStorage.getItem("mt-mm")==="w"?"w":"r"}catch(e){return "r"}})(),mapLeg=mapMode==="w"?-1:0;
 function dayItems(i){const st=sortT(stepsOf(i)),ms=mealsAt(st,i),out=[],meal=k=>ms.filter(x=>x.pos===k).forEach(x=>x.fs.forEach(f=>out.push({t:"f",f,m:x.m,k:"f_"+f.id})));
  st.forEach((s,k)=>{meal(k);out.push({t:"p",s,k:"p_"+s.id})});meal(st.length);
  CPN.filter(c=>c[3]===(i+1)+"일차").forEach(c=>out.push({t:"c",c}));return out}
@@ -673,9 +673,9 @@ function renderDayMap(){const el=document.getElementById("dayMap");if(!el)return
  const route=(a,b)=>{src="https://maps.google.com/maps?output=embed&hl=ko&saddr="+E(a)+"&daddr="+E(b)+"&dirflg="+mapMode;app="https://www.google.com/maps/dir/?api=1&origin="+E(a)+"&destination="+E(b)+"&travelmode="+T};
  const pin=x=>{src="https://maps.google.com/maps?output=embed&hl=ko&q="+E(x);app=M(x)};
  if(mapFocus){const fqx=nq(mapFocus.q),k=q.indexOf(fqx);if(k>0){route(q[k-1],fqx);label=esc(nm(k-1))+" → "+esc(mapFocus.n||nm(k))+" · "+ML}else{pin(fqx);label=esc(mapFocus.n||"선택한 곳")+(k===0?" · 그날 첫 장소":"")}}
- else if(q.length>1&&mapMode==="w"){src="https://maps.google.com/maps?output=embed&hl=ko&dirflg=w&saddr="+E(q[0])+"&daddr="+q.slice(1).map(E).join("+to:");app="https://www.google.com/maps/dir/?api=1&origin="+E(q[0])+"&destination="+E(q[q.length-1])+(q.length>2?"&waypoints="+q.slice(1,-1).map(E).join("%7C"):"")+"&travelmode=walking";label=(mapDay+1)+"일차 도보 동선 "+q.length+"곳"}
- else if(q.length>1){if(mapLeg>q.length-2)mapLeg=0;route(q[mapLeg],q[mapLeg+1]);label=esc(nm(mapLeg))+" → "+esc(nm(mapLeg+1))+" · 대중교통";
-  legs='<div class="mapchips legs">'+q.slice(1).map((_,k)=>'<button type="button" data-ml="'+k+'" aria-pressed="'+(k===mapLeg)+'">'+(k+1)+'. '+esc(sh(nm(k)))+'→'+esc(sh(nm(k+1)))+'</button>').join("")+'</div>'}
+ else if(q.length>1&&mapMode==="w"&&mapLeg<0){src="https://maps.google.com/maps?output=embed&hl=ko&dirflg=w&saddr="+E(q[0])+"&daddr="+q.slice(1).map(E).join("+to:");app="https://www.google.com/maps/dir/?api=1&origin="+E(q[0])+"&destination="+E(q[q.length-1])+(q.length>2?"&waypoints="+q.slice(1,-1).map(E).join("%7C"):"")+"&travelmode=walking";label=(mapDay+1)+"일차 도보 동선 "+q.length+"곳"}
+ else if(q.length>1){if(mapLeg>q.length-2||mapLeg<0)mapLeg=0;route(q[mapLeg],q[mapLeg+1]);label=esc(nm(mapLeg))+" → "+esc(nm(mapLeg+1))+" · "+ML}
+ if(q.length>1&&!mapFocus){legs='<div class="mapchips legs">'+(mapMode==="w"?'<button type="button" data-ml="-1" aria-pressed="'+(mapLeg<0)+'">전체 동선</button>':'')+q.slice(1).map((_,k)=>'<button type="button" data-ml="'+k+'" aria-pressed="'+(k===mapLeg)+'">'+(k+1)+'. '+esc(sh(nm(k)))+'→'+esc(sh(nm(k+1)))+'</button>').join("")+'</div>'}
  else{const one=q[0]||"松山市 愛媛県";pin(one);label=q.length?(mapDay+1)+"일차":"마쓰야마"}
  if(!el.querySelector("iframe")){el.innerHTML='<div class="dmap"><div class="mapchips days"></div><div class="mrow"><div class="seg"><button type="button" data-mm="r">🚃 대중교통</button><button type="button" data-mm="w">🚶 도보</button></div></div><div class="legbox"></div><div class="box"><iframe loading="lazy" title="일정 지도"></iframe></div><p class="status mlab" style="margin-top:6px"></p></div>'}
  el.querySelectorAll("[data-mm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mm===mapMode));
@@ -789,7 +789,7 @@ const planClick=e=>{const tg=e.target.closest("[data-tg]");if(tg){const i=+tg.da
  const li=e.target.closest("li.it");if(li&&!e.target.closest("a"))toggleCk(li)};
 document.getElementById("planBody").onclick=planClick;document.getElementById("planPre").onclick=planClick;
 document.getElementById("planPre").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.tg){e.preventDefault();planClick(e)}};document.getElementById("planBody").onkeydown=document.getElementById("planPre").onkeydown;
-document.getElementById("dayMap").onclick=e=>{const m=e.target.closest("[data-mm]");if(m){mapMode=m.dataset.mm;try{localStorage.setItem("mt-mm",mapMode)}catch(x){}renderDayMap();return}const l=e.target.closest("[data-ml]");if(l){mapLeg=+l.dataset.ml;renderDayMap();return}const b=e.target.closest("[data-md]");if(!b)return;mapLeg=0;if(b.dataset.md==="x")mapFocus=null;else{mapFocus=null;mapDay=+b.dataset.md}renderDayMap()};
+document.getElementById("dayMap").onclick=e=>{const m=e.target.closest("[data-mm]");if(m){mapMode=m.dataset.mm;if(mapMode==="r"&&mapLeg<0)mapLeg=0;try{localStorage.setItem("mt-mm",mapMode)}catch(x){}renderDayMap();return}const l=e.target.closest("[data-ml]");if(l){mapLeg=+l.dataset.ml;renderDayMap();return}const b=e.target.closest("[data-md]");if(!b)return;mapLeg=mapMode==="w"?-1:0;if(b.dataset.md==="x")mapFocus=null;else{mapFocus=null;mapDay=+b.dataset.md}renderDayMap()};
 document.getElementById("pDel").onclick=()=>{const sx=[0,1,2,3,4].flatMap(stepsOf).find(x=>x.id===pId);if(!sx)return;const prev=S.plan[sx.id]?JSON.parse(JSON.stringify(S.plan[sx.id])):null;if(STEPS.some(x=>x.id===sx.id))put("plan",sx.id,{...plain(sx),del:true});else put("plan",sx.id,null);undo("삭제했어요: "+sx.title,()=>put("plan",sx.id,prev));sheetClose()};
 document.getElementById("fDel").onclick=()=>{if(fEdit)foodDel(fEdit);sheetClose()};
 document.getElementById("pform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("pText"))return;const d=+g("pDay");const old=pId?[...Array(5).keys()].flatMap(stepsOf).find(x=>x.id===pId):null;
