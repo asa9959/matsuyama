@@ -336,6 +336,11 @@ body.mini-on #foodMap{top:116px}
 .wxs{display:flex;align-items:center;gap:12px;font-size:16px}.wxs svg{width:48px;height:48px}.wxs b{font-size:22px}.wxs small{display:block;color:var(--mut);font-size:13px}
 .wtrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:13px}.wtrip>div{background:var(--card);border-radius:10px;padding:6px 2px}.wtrip svg{width:28px;height:28px;display:block;margin:2px auto}
 #dayMap .dmap,#foodMap .dmap{margin-top:8px}
+.offd{display:flex;gap:4px;flex-wrap:wrap}.offd button{width:40px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}.offd button[aria-pressed=true]{background:light-dark(#b3261e,#ff8a80);border-color:transparent;color:light-dark(#fff,#2a0d0b)}
+.offw{display:inline-block;margin-left:6px;background:light-dark(#fde7e5,#3a1714);color:light-dark(#b3261e,#ff8a80);border-radius:999px;padding:0 8px;font-size:13px;font-weight:800;text-decoration:none}
+.fsz{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 6px;font-weight:700}
+.top2 .wrap{flex-wrap:wrap;row-gap:6px}
+@media(max-width:520px){.tabs .wrap{gap:2px}.tab{flex:1 1 0;min-width:0;padding:7px 4px;text-align:center}}
 </style>
 </head>
 <body>
@@ -357,11 +362,13 @@ body.mini-on #foodMap{top:116px}
     <div id="foodMap"></div>
     <div class="dh" style="margin-top:16px"><h2>가고 싶은 식당</h2><span class="cnt" id="foodCnt"></span></div>
     <p class="status" style="margin:0">날짜를 정한 식당은 일정에도 나와요. 다녀오면 체크하세요.</p>
+    <div class="mapchips" id="fArea" style="margin-top:10px"></div>
     <ul class="cl" id="foodList"></ul>
     <div class="adds"><button type="button" id="fNew">+ 식당 추가</button></div>
   </section>
   <section class="pane" id="pack" hidden>
-    <div class="dh"><h2>준비물</h2><span class="cnt" id="packCnt"></span></div>
+    <div class="dh"><h2>내 준비물</h2><span class="cnt" id="packCnt"></span></div>
+    <p class="status" style="margin:2px 0 0">체크는 이 휴대폰에만 저장돼요. 각자 자기 짐을 체크하세요. 추가한 물건 목록은 같이 봐요.</p>
     <div class="bar"><i id="packBar"></i></div>
     <div id="packList"></div>
     <form class="addrow" id="pkForm" autocomplete="off"><input id="pkText" placeholder="물건 추가 (예: 우산)" aria-label="추가할 물건"><button class="btn" style="margin:0;width:auto;flex:0 0 auto">추가</button></form>
@@ -395,6 +402,7 @@ body.mini-on #foodMap{top:116px}
     <p class="status">일정표상 교통비 예상: 4인 합계 <span class="money">¥21,760 ~ ¥31,360</span></p>
   </section>
   <section class="pane" id="info">
+    <div class="fsz"><span>글자 크기</span><div class="seg" id="fsz"><button type="button" data-z="1">보통</button><button type="button" data-z="1.15">크게</button><button type="button" data-z="1.3">아주 크게</button></div></div>
     <h2 class="secth">날씨</h2>
     <div id="wxBody"><p class="status">날씨를 불러오는 중이에요…</p></div>
     <div class="maps" style="margin-top:6px"><a href="https://www.google.com/search?q=%EB%A7%88%EC%93%B0%EC%95%BC%EB%A7%88+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">구글 날씨</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=380000" target="_blank" rel="noopener">일본 기상청 에히메현 예보</a></div>
@@ -475,6 +483,7 @@ body.mini-on #foodMap{top:116px}
       </div>
       <label for="fName">식당 이름</label><input id="fName" required placeholder="예: 카도야 도고점">
       <label for="fNote">메뉴·메모</label><input id="fNote" placeholder="예: 도미밥, 자코텐 / 예약함 / 대기 김">
+      <label>쉬는 요일</label><div class="offd" id="fOff"><button type="button" data-w="일" aria-pressed="false">일</button><button type="button" data-w="월" aria-pressed="false">월</button><button type="button" data-w="화" aria-pressed="false">화</button><button type="button" data-w="수" aria-pressed="false">수</button><button type="button" data-w="목" aria-pressed="false">목</button><button type="button" data-w="금" aria-pressed="false">금</button><button type="button" data-w="토" aria-pressed="false">토</button></div>
       <label for="fMap">지도 검색어 (비우면 식당 이름으로 검색)</label><input id="fMap" placeholder="예: かどや 道後店">
       <div class="row" style="margin-top:14px"><button class="btn" style="margin:0">저장</button><button type="button" class="btn ghost" id="fCancel" style="flex:0 0 auto;min-height:46px">취소</button><button type="button" class="btn ghost danger" id="fDel" style="flex:0 0 auto;min-height:46px">삭제</button></div>
     </form>
@@ -639,10 +648,11 @@ function dayItems(i){const st=sortT(stepsOf(i)),ms=mealsAt(st,i),out=[],meal=k=>
  st.forEach((s,k)=>{meal(k);out.push({t:"p",s,k:"p_"+s.id})});meal(st.length);
  CPN.filter(c=>c[3]===(i+1)+"일차").forEach(c=>out.push({t:"c",c}));return out}
 const itDone=x=>x.t==="c"?!!(S.cpn[x.c[0]]&&S.cpn[x.c[0]].done):ck(x.k);
+const offW=f=>hasDay(f)&&f.off&&DAYS[+f.day]&&f.off.includes(DAYS[+f.day].w)?'<span class="offw">⚠ '+DAYS[+f.day].w+'요일 휴무</span>':"";
 function itemHtml(x){const d=itDone(x),cb=x.t==="c"?'<button class="cb" data-cp="'+x.c[0]+'" aria-pressed="'+d+'" aria-label="사용함 표시"></button>':'<button class="cb" data-ck="'+esc(x.k)+'" aria-pressed="'+d+'" aria-label="완료 표시"></button>';
  let body="",more="";
  if(x.t==="p"){const s=x.s,mp=maps(s.maps);body=(s.time?'<span class="tm">'+esc(s.time)+'</span>':'')+'<span class="tx">'+esc(s.title)+'</span>'+(s.note||mp.length?'<small>'+(s.note?esc(s.note)+(mp.length?' · ':''):'')+mp.map(m=>'<a href="#" data-mq="'+esc(m[1])+'" data-mn="'+esc(m[0])+'">'+(mp.length>1?esc(m[0]):'지도')+'</a>').join('')+'</small>':'');more='<button class="more" data-pe="'+esc(s.id)+'" aria-label="수정">⋯</button>'}
- else if(x.t==="f"){const f=x.f,hasMap=f.name!=="호텔 조식"||f.map;body='<span class="kd">'+esc(x.m==="미정"?"식사":x.m)+'</span><span class="tx">'+esc(f.name)+'</span>'+(f.note||hasMap?'<small>'+(f.note?esc(f.note)+(hasMap?' · ':''):'')+(hasMap?'<a href="#" data-mq="'+esc(fq(f))+'" data-mn="'+esc(f.name)+'">지도</a>':'')+'</small>':'');more='<button class="more" data-fe="'+esc(f.id)+'" aria-label="수정">⋯</button>'}
+ else if(x.t==="f"){const f=x.f,hasMap=f.name!=="호텔 조식"||f.map;body='<span class="kd">'+esc(x.m==="미정"?"식사":x.m)+'</span><span class="tx">'+esc(f.name)+'</span>'+offW(f)+(f.note||hasMap?'<small>'+(f.note?esc(f.note)+(hasMap?' · ':''):'')+(hasMap?'<a href="#" data-mq="'+esc(fq(f))+'" data-mn="'+esc(f.name)+'">지도</a>':'')+'</small>':'');more='<button class="more" data-fe="'+esc(f.id)+'" aria-label="수정">⋯</button>'}
  else{const c=x.c;body='<span class="kd">쿠폰</span><span class="tx">'+esc(c[1])+'</span><small>'+(c[2]?'1인 '+c[2]+'엔 상당 무료':'할인')+' · 여권과 함께 보여주기</small>'}
  return '<li class="it'+(d?' d':'')+'">'+cb+'<div class="t">'+body+'</div>'+more+'</li>'}
 function fltLines(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return '<li><b>'+esc(f.label)+'</b> '+(f.out.arr?esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f,k)):'항공편 미입력')+'</li>';return '<li><b>'+esc(f.label)+'</b> '+(f.back.dep?esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f,k)):'항공편 미입력')+'</li>'}).join("");return '<ul class="fl2">'+rows+'</ul>'}
@@ -674,6 +684,9 @@ function renderDayMap(){const el=document.getElementById("dayMap");if(!el)return
  el.querySelector(".mlab").innerHTML=label+' · <a href="'+esc(app)+'" target="_blank" rel="noopener" style="color:var(--gr);font-weight:700">구글맵 앱에서 열기</a>';
  if(src!==mapSrcNow){el.querySelector("iframe").src=src;mapSrcNow=src}}
 document.getElementById("nowW").onclick=()=>{location.hash="info";tab("info");scrollTo(0,0)};
+const applyZ=z=>{document.body.style.zoom=z==1?"":z;document.querySelectorAll("#fsz [data-z]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.z==String(z)))};
+applyZ((()=>{try{return localStorage.getItem("mt-z")||"1"}catch(e){return "1"}})());
+document.getElementById("fsz").onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;try{localStorage.setItem("mt-z",b.dataset.z)}catch(x){}applyZ(b.dataset.z)};
 function sheetClose(){["pform","fform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true}
 function sheetOpen(id){sheetClose();document.getElementById("scrim").hidden=false;const f=document.getElementById(id);f.hidden=false;f.scrollTop=0}
 function openP(s,d){pId=s?s.id:null;const g=k=>document.getElementById(k);g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:(d??0);g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind||"":"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pDel").hidden=!s;sheetOpen("pform")}
@@ -682,18 +695,22 @@ function foods(){const ids=new Set(FOOD.map(f=>f.id));return FOOD.map(f=>({...f,
 const hasDay=f=>f.day!==null&&f.day!==undefined&&f.day!==""&&!isNaN(+f.day)&&DAYS[+f.day];
 let fSel=null,fMapSrc="";
 const fq=f=>{const q=f.map||f.name+" 松山";return /愛媛|松山|内子|大洲|〒|Ehime|Matsuyama/i.test(q)?q:q+" 愛媛県"};
+const AREAS=["도고","시내·오카이도","우치코·오즈","공항"];let fArea=null;
+function areaOf(f){const t=(f.name||"")+" "+(f.map||"")+" "+(f.note||"");return /道後|도고/.test(t)?"도고":/内子|우치코|大洲|오즈/.test(t)?"우치코·오즈":/空港|공항/.test(t)?"공항":"시내·오카이도"}
 function renderFood(){const el=document.getElementById("foodList");if(!el)return;
- const fs=foods().sort((a,b)=>(hasDay(a)?+a.day:99)-(hasDay(b)?+b.day:99)||(MO[a.meal]??9)-(MO[b.meal]??9));
+ const all=foods(),cnt={};all.forEach(f=>{const a=areaOf(f);cnt[a]=(cnt[a]||0)+1});
+ document.getElementById("fArea").innerHTML='<button type="button" data-fa="" aria-pressed="'+!fArea+'">전체 '+all.length+'</button>'+AREAS.filter(a=>cnt[a]).map(a=>'<button type="button" data-fa="'+a+'" aria-pressed="'+(fArea===a)+'">'+a+' '+cnt[a]+'</button>').join("");
+ const fs=all.filter(f=>!fArea||areaOf(f)===fArea).sort((a,b)=>(hasDay(a)?+a.day:99)-(hasDay(b)?+b.day:99)||(MO[a.meal]??9)-(MO[b.meal]??9));
  if(fSel&&!fs.some(f=>f.id===fSel))fSel=null;const done=fs.filter(f=>ck("f_"+f.id)).length;
  document.getElementById("foodCnt").textContent=done+"/"+fs.length;
- el.innerHTML=fs.length?fs.map(f=>{const d=ck("f_"+f.id),dd=hasDay(f),hasMap=f.name!=="호텔 조식"||f.map;return '<li class="it'+(d?' d':'')+'" data-fs="'+esc(f.id)+'"><button class="cb" data-ck="f_'+esc(f.id)+'" aria-pressed="'+d+'" aria-label="다녀옴 표시"></button><div class="t"><span class="tx">'+esc(f.name)+'</span><small>'+(dd?'<b style="color:var(--gr)">'+(+f.day+1)+'일차 '+(f.meal&&f.meal!=="미정"?esc(f.meal):"")+'</b> · ':'')+(f.note?esc(f.note)+' · ':'')+(hasMap?'<a href="#" data-fm="'+esc(f.id)+'">지도</a>':'')+'</small></div><button class="more" data-fe="'+esc(f.id)+'" aria-label="수정">⋯</button></li>'}).join(""):'<li class="status" style="list-style:none;padding:10px 0">아직 식당이 없어요.</li>';
+ el.innerHTML=fs.length?fs.map(f=>{const d=ck("f_"+f.id),dd=hasDay(f),hasMap=f.name!=="호텔 조식"||f.map;return '<li class="it'+(d?' d':'')+'" data-fs="'+esc(f.id)+'"><button class="cb" data-ck="f_'+esc(f.id)+'" aria-pressed="'+d+'" aria-label="다녀옴 표시"></button><div class="t"><span class="tx">'+esc(f.name)+'</span>'+offW(f)+'<small>'+(f.off?'<span>휴무 '+esc(f.off.split("").join("·"))+'</span> · ':'')+(dd?'<b style="color:var(--gr)">'+(+f.day+1)+'일차 '+(f.meal&&f.meal!=="미정"?esc(f.meal):"")+'</b> · ':'')+(f.note?esc(f.note)+' · ':'')+(hasMap?'<a href="#" data-fm="'+esc(f.id)+'">지도</a>':'')+'</small></div><button class="more" data-fe="'+esc(f.id)+'" aria-label="수정">⋯</button></li>'}).join(""):'<li class="status" style="list-style:none;padding:10px 0">아직 식당이 없어요.</li>';
  const box=document.getElementById("foodMap"),cand=fs.filter(f=>f.name!=="호텔 조식"||f.map);if(!cand.length){box.innerHTML="";fMapSrc="";return}
  const sel=cand.find(f=>f.id===fSel)||cand[0],src="https://maps.google.com/maps?output=embed&hl=ko&q="+encodeURIComponent(fq(sel));
  if(!box.querySelector("iframe")){box.innerHTML='<div class="dmap"><div class="box"><iframe loading="lazy" title="식당 지도"></iframe></div><p class="status fmh" style="margin-top:6px"></p></div>'}
  box.querySelector(".fmh").innerHTML='<b>'+esc(sel.name)+'</b> · 목록의 "지도"를 누르면 바뀌어요 · <a href="'+esc(M(fq(sel)))+'" target="_blank" rel="noopener" style="color:var(--gr);font-weight:700">구글맵 앱</a>';
  if(src!==fMapSrc){box.querySelector("iframe").src=src;fMapSrc=src}}
 let fEdit=null;
-function openF(f,d){fEdit=f?f.id:null;const g=k=>document.getElementById(k);g("fTitle").textContent=f?"식당 수정":"식당 추가";g("fDay").value=f?(hasDay(f)?String(+f.day):""):(d!=null?String(d):"");g("fMeal").value=f?(f.meal||"미정"):(d!=null?"점심":"미정");g("fName").value=f?f.name:"";g("fNote").value=f?f.note||"":"";g("fMap").value=f?f.map||"":"";g("fDel").hidden=!f;sheetOpen("fform")}
+function openF(f,d){fEdit=f?f.id:null;const g=k=>document.getElementById(k);g("fTitle").textContent=f?"식당 수정":"식당 추가";g("fDay").value=f?(hasDay(f)?String(+f.day):""):(d!=null?String(d):"");g("fMeal").value=f?(f.meal||"미정"):(d!=null?"점심":"미정");g("fName").value=f?f.name:"";g("fNote").value=f?f.note||"":"";g("fMap").value=f?f.map||"":"";g("fDel").hidden=!f;document.querySelectorAll("#fOff button").forEach(b=>b.setAttribute("aria-pressed",!!(f&&(f.off||"").includes(b.dataset.w))));sheetOpen("fform")}
 function chips(el,sel,multi){el.innerHTML=P.map(p=>'<button type="button" class="chip" data-p="'+p+'" aria-pressed="'+sel.includes(p)+'">'+p+'</button>').join("");el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;if(!multi)el.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed",multi?String(b.getAttribute("aria-pressed")!=="true"):"true")}}
 const picked=el=>[...el.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.p);
 const won=y=>Math.round(y*rate/100).toLocaleString("ko-KR")+"원";
@@ -708,11 +725,12 @@ function renderMoney(){
 }
 function renderTalk(){if(!document.getElementById("phrases"))return;document.getElementById("phrases").innerHTML=PH.map(g=>'<h2 class="secth">'+g[0]+'</h2><div class="phr">'+g[1].map(p=>'<button class="pc" data-ja="'+p[1]+'" data-ko="'+p[0]+'"><div class="ko">'+p[0]+'</div><div class="ja jp">'+p[1]+'</div><div class="pr">'+p[2]+'</div></button>').join("")+'</div>').join("")}
 function allItems(){return PACK.map(g=>[g[0],g[1].map(t=>({id:"b"+[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36),t}))]).concat([["추가한 물건",S.items.map(x=>({id:x.id,t:x.t,custom:1}))]])}
+let PK=(()=>{try{return JSON.parse(localStorage.getItem("mt-pk")||"{}")}catch(e){return {}}})();
 function renderPack(){const el=document.getElementById("packList");if(!el)return;
  const g=allItems();let n=0,c=0;
- el.innerHTML=g.filter(x=>x[1].length).map(x=>'<div class="pk"><h3>'+esc(x[0])+'</h3><ul class="cl">'+x[1].map(it=>{const d=!!S.chk[it.id];n++;if(d)c++;return '<li class="it'+(d?' d':'')+'"><button class="cb" data-ck="'+esc(it.id)+'" aria-pressed="'+d+'" aria-label="챙김 표시"></button><div class="t"><span class="tx">'+esc(it.t)+'</span></div>'+(it.custom?'<button class="more" data-rm="'+esc(it.id)+'" aria-label="삭제">✕</button>':'')+'</li>'}).join("")+'</ul></div>').join("");
+ el.innerHTML=g.filter(x=>x[1].length).map(x=>'<div class="pk"><h3>'+esc(x[0])+'</h3><ul class="cl">'+x[1].map(it=>{const d=!!PK[it.id];n++;if(d)c++;return '<li class="it'+(d?' d':'')+'"><button class="cb" data-ck="'+esc(it.id)+'" aria-pressed="'+d+'" aria-label="챙김 표시"></button><div class="t"><span class="tx">'+esc(it.t)+'</span></div>'+(it.custom?'<button class="more" data-rm="'+esc(it.id)+'" aria-label="삭제">✕</button>':'')+'</li>'}).join("")+'</ul></div>').join("");
  document.getElementById("packCnt").textContent=c+"/"+n;document.getElementById("packBar").style.width=(n?c/n*100:0)+"%"}
-document.getElementById("packList").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){const it=S.items.find(x=>x.id===r.dataset.rm);put("items",r.dataset.rm,null);if(it)undo("삭제했어요: "+it.t,()=>put("items",it.id,{t:it.t}));return}const li=e.target.closest("li.it");if(li)toggleCk(li)};
+document.getElementById("packList").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){const it=S.items.find(x=>x.id===r.dataset.rm);put("items",r.dataset.rm,null);if(it)undo("삭제했어요: "+it.t,()=>put("items",it.id,{t:it.t}));return}const b=e.target.closest("li.it")?.querySelector(".cb");if(b){const k=b.dataset.ck;if(PK[k])delete PK[k];else PK[k]=1;try{localStorage.setItem("mt-pk",JSON.stringify(PK))}catch(x){}renderPack()}};
 document.getElementById("pkForm").onsubmit=e=>{e.preventDefault();const v=document.getElementById("pkText").value.trim();if(!v)return;put("items","i"+id(),{t:v});document.getElementById("pkText").value=""};
 function renderAll(){renderInfo();renderRoute();renderPlan();renderFood();renderMoney();renderTalk();renderPack()}
 const stat=t=>document.getElementById("dbStat").textContent=t;
@@ -752,8 +770,10 @@ document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-ee
  toast.querySelector("span").textContent="삭제했어요: "+x.desc+" "+yen(+x.amt||0);toast.hidden=false;toast.querySelector("button").onclick=()=>{put("exp",x.id,{...x});toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,7000)};
 document.getElementById("fDay").innerHTML='<option value="">날짜 미정</option>'+DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.getElementById("fCancel").onclick=sheetClose;document.getElementById("scrim").onclick=sheetClose;
-document.getElementById("fform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("fName"))return;const v={day:g("fDay")===""?null:+g("fDay"),meal:g("fMeal"),name:g("fName"),note:g("fNote"),map:g("fMap")};put("food",fEdit||"u"+id(),v);sheetClose()};
+document.getElementById("fform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("fName"))return;const v={day:g("fDay")===""?null:+g("fDay"),meal:g("fMeal"),name:g("fName"),note:g("fNote"),map:g("fMap"),off:[...document.querySelectorAll("#fOff [aria-pressed=true]")].map(b=>b.dataset.w).join("")};put("food",fEdit||"u"+id(),v);sheetClose()};
 document.getElementById("fNew").onclick=()=>openF(null);
+document.getElementById("fOff").onclick=e=>{const b=e.target.closest("[data-w]");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
+document.getElementById("fArea").onclick=e=>{const b=e.target.closest("[data-fa]");if(!b)return;fArea=b.dataset.fa||null;fSel=null;renderFood()};
 document.getElementById("foodList").onclick=e=>{const a=e.target.closest("[data-fm]");if(a){e.preventDefault();fSel=a.dataset.fm;renderFood();document.getElementById("foodMap").scrollIntoView({behavior:"smooth",block:"start"});return}
  const t=e.target.closest("button");if(t&&t.dataset.fe){openF(foods().find(f=>f.id===t.dataset.fe));return}const li=e.target.closest("li.it");if(li&&!e.target.closest("a"))toggleCk(li)};
 function foodDel(k){const f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(JSON.stringify(S.food[k])):null;if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",k,null);undo("삭제했어요: "+(f?f.name:"식당"),()=>put("food",k,prev))}
