@@ -284,6 +284,9 @@ body.mini-on #foodMap{top:116px}
 /* ===== simple checklist layout ===== */
 .top2{border-bottom:1px solid var(--line);background:var(--bg)}
 .top2 .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-top:18px;padding-bottom:12px}
+.top2 .tl{display:flex;align-items:center;gap:8px;min-width:0}
+.nw{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px 3px 6px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap}.nw[hidden]{display:none}.nw svg{width:22px;height:22px}.nw small{color:var(--mut);font-weight:600;font-size:12px}
+.top2 .wrap{align-items:center!important}
 .top2 h1{font:800 24px "Noto Sans KR",sans-serif;letter-spacing:-.02em}
 .top2 .dday{font:800 20px "Noto Sans KR",sans-serif;color:var(--or);text-align:right}
 .top2 .dday small{display:inline;font-size:13px;color:var(--mut);margin:0 0 0 6px;font-weight:600}
@@ -326,7 +329,7 @@ body.mini-on #foodMap{top:116px}
 </style>
 </head>
 <body>
-<header class="top2"><div class="wrap"><h1>마쓰야마</h1><div class="dday" id="dday"></div></div></header>
+<header class="top2"><div class="wrap"><div class="tl"><h1>마쓰야마</h1><button type="button" class="nw" id="nowW" hidden aria-label="오늘 날씨, 정보 탭에서 자세히"></button></div><div class="dday" id="dday"></div></div></header>
 <nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-t="plan">일정</button>
   <button class="tab" role="tab" data-t="food">식당</button>
@@ -573,7 +576,9 @@ function jmaLine(i){const x=jmaDay(tripDate(i));if(!x)return "";return '<div cla
 function jmaList(){if(!JMA||!JMA.days)return "";const ks=Object.keys(JMA.days).filter(d=>jk(JMA.days[d].code)&&d>=ymd(Date.now())).sort();if(!ks.length)return "";
  return '<h3 style="font-size:22px;margin-top:22px">일본 기상청 공식 예보</h3><p class="status" style="margin:2px 0 6px">에히메현 중예(마쓰야마) · '+new Date(JMA.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric"})+' 발표</p><ul class="jmal">'+ks.map(d=>{const x=jmaDay(d),tr=[0,1,2,3,4].some(i=>tripDate(i)===d);return '<li'+(tr?' class="trip"':'')+'><b>'+(+d.slice(5,7))+'/'+(+d.slice(8))+'</b>'+jIco(x.y)+'<span>'+esc(x.t)+'</span><span class="pp">'+(x.pop!=null?x.pop+'%':'')+'</span><span>'+(x.min!=null&&x.max!=null?x.min+'°/'+x.max+'°':'')+'</span></li>'}).join("")+'</ul>'}
 function renderWx(){const el=document.getElementById("wxBody");if(!W||!el)return;
- const c=W.current,[cn]=WC(c.weather_code),dl=W.daily,trip=[0,1,2,3,4].map(i=>dl.time.indexOf(tripDate(i)));
+ const c=W.current,[cn]=WC(c.weather_code),nw=document.getElementById("nowW"),t0=W.daily.time.indexOf(c.time.slice(0,10));
+ nw.innerHTML=ico(c.weather_code)+Math.round(c.temperature_2m)+'° '+cn+(t0>=0?' <small>'+Math.round(W.daily.temperature_2m_max[t0])+'°/'+Math.round(W.daily.temperature_2m_min[t0])+'°</small>':'');nw.hidden=false;
+ dl=W.daily,trip=[0,1,2,3,4].map(i=>dl.time.indexOf(tripDate(i)));
  const avail=new Date(2027,0,6-15);
  el.innerHTML='<div class="wxs">'+ico(c.weather_code)+'<div><b>지금 '+Math.round(c.temperature_2m)+'°</b> '+cn+'<small>체감 '+Math.round(c.apparent_temperature)+'° · 일본 시간 '+c.time.slice(11,16)+' 기준</small></div></div>'+
  (trip.some(k=>k>=0)?'<div class="wtrip">'+trip.map((k,i)=>{const J=jmaDay(tripDate(i));return '<div><b>'+DAYS[i].d+'</b>'+(J?jIco(J.y):k>=0?ico(dl.weather_code[k]):'')+(k>=0||J?((J&&J.max!=null?J.max:k>=0?Math.round(dl.temperature_2m_max[k]):'-')+'°/'+(J&&J.min!=null?J.min:k>=0?Math.round(dl.temperature_2m_min[k]):'-')+'°<br><span style="color:light-dark(#1d5fa8,#8cc0f5);font-weight:700">'+(J&&J.pop!=null?J.pop:k>=0?(dl.precipitation_probability_max[k]??0):'-')+'%</span>'):'<span class="status">-</span>')+'</div>'}).join("")+'</div>':'<p class="status" style="margin:8px 0 0">여행 날짜 예보는 '+(avail.getMonth()+1)+'월 '+avail.getDate()+'일쯤부터 나와요.</p>')+
@@ -648,6 +653,7 @@ function renderDayMap(){const el=document.getElementById("dayMap");if(!el)return
  el.querySelector(".mapchips").innerHTML=DAYS.map((d,i)=>'<button type="button" data-md="'+i+'" aria-pressed="'+(!mapFocus&&i===mapDay)+'">'+(i+1)+'일차</button>').join("")+(mapFocus?'<button type="button" data-md="x" aria-pressed="true">📍 '+esc(mapFocus.n||"선택")+' ✕</button>':'');
  el.querySelector(".mlab").innerHTML=esc(label)+' · <a href="'+esc(app)+'" target="_blank" rel="noopener" style="color:var(--gr);font-weight:700">구글맵 앱에서 열기</a>';
  if(src!==mapSrcNow){el.querySelector("iframe").src=src;mapSrcNow=src}}
+document.getElementById("nowW").onclick=()=>{location.hash="info";tab("info");scrollTo(0,0)};
 function sheetClose(){["pform","fform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true}
 function sheetOpen(id){sheetClose();document.getElementById("scrim").hidden=false;const f=document.getElementById(id);f.hidden=false;f.scrollTop=0}
 function openP(s,d){pId=s?s.id:null;const g=k=>document.getElementById(k);g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:(d??0);g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind||"":"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pDel").hidden=!s;sheetOpen("pform")}
