@@ -297,6 +297,14 @@ body.mini-on #foodMap{top:116px}
 .dh h2{font:800 19px "Noto Sans KR",sans-serif}
 .dh .cnt{color:var(--mut);font-weight:700;font-size:14px;white-space:nowrap}
 .day{margin-top:22px}.day:first-child{margin-top:6px}
+.day.dfold{margin-top:8px}.day.dfold>:not(.dh){display:none}
+.day.dfold .dh,.day.dopen .dh{cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.day.dfold .dh h2{font-size:16px;color:var(--mut)}
+.chev{margin-left:4px}
+.day.today{margin-top:14px;padding:14px 14px 4px;border:2px solid var(--or);border-radius:16px;background:light-dark(#fff6ec,#2a1d10)}
+.day.today .dh h2{color:var(--or)}.day.today .bar i{background:var(--or)}
+.tbadge{display:inline-block;background:var(--or);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;margin-right:6px;vertical-align:3px}
+#planPre:empty{display:none}@media(max-width:819px){#planPre:not(:empty)+#dayMap .dmap{margin-top:14px}}
 .dsub{color:var(--mut);font-size:14px;margin-top:2px}
 .rain{display:inline-block;background:light-dark(#e6f0fb,#18263a);color:light-dark(#123a66,#a9cdf5);border-radius:999px;padding:0 8px;font-weight:700;font-size:13px;margin-left:6px}
 .bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 2px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gr);border-radius:3px;transition:width .3s}
@@ -339,6 +347,7 @@ body.mini-on #foodMap{top:116px}
 </div></nav>
 <main class="wrap">
   <section class="pane" id="plan">
+    <div id="planPre"></div>
     <div id="dayMap"></div>
     <div id="planBody"></div>
   </section>
@@ -636,10 +645,13 @@ function itemHtml(x){const d=itDone(x),cb=x.t==="c"?'<button class="cb" data-cp=
  return '<li class="it'+(d?' d':'')+'">'+cb+'<div class="t">'+body+'</div>'+more+'</li>'}
 function fltLines(i){if(i!==0&&i!==4)return "";const rows=["incheon","kimhae"].map(k=>{const f=flt(k);if(i===0)return '<li><b>'+esc(f.label)+'</b> '+(f.out.arr?esc(f.out.no)+' '+esc(f.out.arr)+' 도착 · '+esc(shuttleIn(f,k)):'항공편 미입력')+'</li>';return '<li><b>'+esc(f.label)+'</b> '+(f.back.dep?esc(f.back.no)+' '+esc(f.back.dep)+' 출발 · '+esc(shuttleOut(f,k)):'항공편 미입력')+'</li>'}).join("");return '<ul class="fl2">'+rows+'</ul>'}
 function wxLine(i){const J=jmaDay(tripDate(i));return J?' · '+esc(J.t)+(J.min!=null&&J.max!=null?' '+J.min+'°/'+J.max+'°':''):''}
+let dayOpen=new Set();
 function renderPlan(){const el=document.getElementById("planBody");if(!el)return;
- el.innerHTML=DAYS.map((d,i)=>{const x=dayInfo(i),its=dayItems(i),done=its.filter(itDone).length;
-  return '<section class="day" id="day'+i+'"><div class="dh"><h2>'+(i+1)+'일차 · '+d.d+' ('+d.w+')</h2><span class="cnt">'+done+'/'+its.length+'</span></div><div class="dsub">'+esc(x.title)+wxLine(i)+rainNote(i)+'</div><div class="bar"><i style="width:'+(its.length?done/its.length*100:0)+'%"></i></div>'+fltLines(i)+
-  '<ul class="cl">'+its.map(itemHtml).join("")+'</ul><div class="adds"><button type="button" data-padd="'+i+'">+ 항목 추가</button><button type="button" data-fadd="'+i+'">+ 식당 추가</button></div></section>'}).join("");
+ const ti=(()=>{const n=Math.round((today()-start)/864e5);return n>=0&&n<5?n:-1})();
+ const html=DAYS.map((d,i)=>{const x=dayInfo(i),its=dayItems(i),done=its.filter(itDone).length,cls=ti<0?"":i===ti?" today":dayOpen.has(i)?" dopen":" dfold";
+  return '<section class="day'+cls+'" id="day'+i+'"><div class="dh"'+(ti>=0&&i!==ti?' data-tg="'+i+'" role="button" tabindex="0" aria-expanded="'+(cls!==" dfold")+'"':'')+'><h2>'+(i===ti?'<span class="tbadge">오늘</span>':'')+(i+1)+'일차 · '+d.d+' ('+d.w+')</h2><span class="cnt">'+done+'/'+its.length+(ti>=0&&i!==ti?' <span class="chev">'+(cls===" dfold"?"▾":"▴")+'</span>':'')+'</span></div><div class="dsub">'+esc(x.title)+wxLine(i)+rainNote(i)+'</div><div class="bar"><i style="width:'+(its.length?done/its.length*100:0)+'%"></i></div>'+fltLines(i)+
+  '<ul class="cl">'+its.map(itemHtml).join("")+'</ul><div class="adds"><button type="button" data-padd="'+i+'">+ 항목 추가</button><button type="button" data-fadd="'+i+'">+ 식당 추가</button></div></section>'});
+ const pre=document.getElementById("planPre");if(ti>0){pre.innerHTML=html.slice(0,ti).join("");el.innerHTML=html.slice(ti).join("")}else{pre.innerHTML="";el.innerHTML=html.join("")}
  renderDayMap()}
 function renderDayMap(){const el=document.getElementById("dayMap");if(!el)return;const E=encodeURIComponent,pl=[],add=m=>{if(!pl.some(p=>p[1]===m[1]))pl.push(m)};
  dayItems(mapDay).forEach(x=>{if(x.t==="p")maps(x.s.maps).forEach(add);else if(x.t==="f"&&(x.f.name!=="호텔 조식"||x.f.map)){const q=fq(x.f),l=pl[pl.length-1];if(!(l&&(l[1].includes(q)||q.includes(l[1]))))add([x.f.name,q])}});
@@ -740,13 +752,15 @@ function foodDel(k){const f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(
 document.getElementById("pDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.querySelectorAll(".pcancel").forEach(b=>b.onclick=sheetClose);
 function toggleCk(li){const b=li&&li.querySelector(".cb");if(!b)return;if(b.dataset.cp){const k=b.dataset.cp;put("cpn",k,{done:!(S.cpn[k]&&S.cpn[k].done)})}else if(b.dataset.ck){const k=b.dataset.ck;put("chk",k,{done:!ck(k)})}}
-document.getElementById("planBody").onclick=e=>{const a=e.target.closest("[data-mq]");if(a){e.preventDefault();const sec=a.closest(".day");mapDay=+sec.id.slice(3);mapFocus={q:a.dataset.mq,n:a.dataset.mn||""};renderDayMap();document.getElementById("dayMap").scrollIntoView({behavior:"smooth",block:"start"});return}
+const planClick=e=>{const tg=e.target.closest("[data-tg]");if(tg){const i=+tg.dataset.tg;dayOpen.has(i)?dayOpen.delete(i):dayOpen.add(i);renderPlan();return}const a=e.target.closest("[data-mq]");if(a){e.preventDefault();const sec=a.closest(".day");mapDay=+sec.id.slice(3);mapFocus={q:a.dataset.mq,n:a.dataset.mn||""};renderDayMap();document.getElementById("dayMap").scrollIntoView({behavior:"smooth",block:"start"});return}
  const t=e.target.closest("button");
  if(t&&t.dataset.pe){const sx=[0,1,2,3,4].flatMap(stepsOf).find(x=>x.id===t.dataset.pe);if(sx)openP(sx,+sx.day);return}
  if(t&&t.dataset.fe){openF(foods().find(f=>f.id===t.dataset.fe));return}
  if(t&&t.dataset.padd){openP(null,+t.dataset.padd);return}
  if(t&&t.dataset.fadd){openF(null,+t.dataset.fadd);return}
  const li=e.target.closest("li.it");if(li&&!e.target.closest("a"))toggleCk(li)};
+document.getElementById("planBody").onclick=planClick;document.getElementById("planPre").onclick=planClick;
+document.getElementById("planPre").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.tg){e.preventDefault();planClick(e)}};document.getElementById("planBody").onkeydown=document.getElementById("planPre").onkeydown;
 document.getElementById("dayMap").onclick=e=>{const b=e.target.closest("[data-md]");if(!b)return;if(b.dataset.md==="x")mapFocus=null;else{mapFocus=null;mapDay=+b.dataset.md}renderDayMap()};
 document.getElementById("pDel").onclick=()=>{const sx=[0,1,2,3,4].flatMap(stepsOf).find(x=>x.id===pId);if(!sx)return;const prev=S.plan[sx.id]?JSON.parse(JSON.stringify(S.plan[sx.id])):null;if(STEPS.some(x=>x.id===sx.id))put("plan",sx.id,{...plain(sx),del:true});else put("plan",sx.id,null);undo("삭제했어요: "+sx.title,()=>put("plan",sx.id,prev));sheetClose()};
 document.getElementById("fDel").onclick=()=>{if(fEdit)foodDel(fEdit);sheetClose()};
