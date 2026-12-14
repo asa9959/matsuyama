@@ -367,7 +367,6 @@ body.mini-on #foodMap{top:116px}
 <nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-t="plan">일정</button>
   <button class="tab" role="tab" data-t="food">식당</button>
-  <button class="tab" role="tab" data-t="pack">준비물</button>
   <button class="tab" role="tab" data-t="money">지출</button>
   <button class="tab" role="tab" data-t="info">정보</button>
 </div></nav>
@@ -384,13 +383,6 @@ body.mini-on #foodMap{top:116px}
     <div class="mapchips" id="fArea" style="margin-top:10px"></div>
     <ul class="cl" id="foodList"></ul>
     <div class="adds"><button type="button" id="fNew">+ 식당 추가</button></div>
-  </section>
-  <section class="pane" id="pack" hidden>
-    <div class="dh"><h2>내 준비물</h2><span class="cnt" id="packCnt"></span></div>
-    <p class="status" style="margin:2px 0 0">체크는 이 휴대폰에만 저장돼요. 각자 자기 짐을 체크하세요. 추가한 물건 목록은 같이 봐요.</p>
-    <div class="bar"><i id="packBar"></i></div>
-    <div id="packList"></div>
-    <form class="addrow" id="pkForm" autocomplete="off"><input id="pkText" placeholder="물건 추가 (예: 우산)" aria-label="추가할 물건"><button class="btn" style="margin:0;width:auto;flex:0 0 auto">추가</button></form>
   </section>
   <section class="pane" id="money">
         <div class="grid2">
@@ -773,8 +765,8 @@ function renderPack(){const el=document.getElementById("packList");if(!el)return
  const g=allItems();let n=0,c=0;
  el.innerHTML=g.filter(x=>x[1].length).map(x=>'<div class="pk"><h3>'+esc(x[0])+'</h3><ul class="cl">'+x[1].map(it=>{const d=!!PK[it.id];n++;if(d)c++;return '<li class="it'+(d?' d':'')+'"><button class="cb" data-ck="'+esc(it.id)+'" aria-pressed="'+d+'" aria-label="챙김 표시"></button><div class="t"><span class="tx">'+esc(it.t)+'</span></div>'+(it.custom?'<button class="more" data-rm="'+esc(it.id)+'" aria-label="삭제">✕</button>':'')+'</li>'}).join("")+'</ul></div>').join("");
  document.getElementById("packCnt").textContent=c+"/"+n;document.getElementById("packBar").style.width=(n?c/n*100:0)+"%"}
-document.getElementById("packList").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){const it=S.items.find(x=>x.id===r.dataset.rm);put("items",r.dataset.rm,null);if(it)undo("삭제했어요: "+it.t,()=>put("items",it.id,{t:it.t}));return}const b=e.target.closest("li.it")?.querySelector(".cb");if(b){const k=b.dataset.ck;if(PK[k])delete PK[k];else PK[k]=1;try{localStorage.setItem("mt-pk",JSON.stringify(PK))}catch(x){}renderPack()}};
-document.getElementById("pkForm").onsubmit=e=>{e.preventDefault();const v=document.getElementById("pkText").value.trim();if(!v)return;put("items","i"+id(),{t:v});document.getElementById("pkText").value=""};
+if(document.getElementById("packList"))document.getElementById("packList").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){const it=S.items.find(x=>x.id===r.dataset.rm);put("items",r.dataset.rm,null);if(it)undo("삭제했어요: "+it.t,()=>put("items",it.id,{t:it.t}));return}const b=e.target.closest("li.it")?.querySelector(".cb");if(b){const k=b.dataset.ck;if(PK[k])delete PK[k];else PK[k]=1;try{localStorage.setItem("mt-pk",JSON.stringify(PK))}catch(x){}renderPack()}};
+if(document.getElementById("packList"))document.getElementById("pkForm").onsubmit=e=>{e.preventDefault();const v=document.getElementById("pkText").value.trim();if(!v)return;put("items","i"+id(),{t:v});document.getElementById("pkText").value=""};
 function renderAll(){renderInfo();renderRoute();renderPlan();renderFood();renderMoney();renderTalk();renderPack()}
 const stat=t=>document.getElementById("dbStat").textContent=t;
 async function put(col,key,val){
@@ -788,7 +780,7 @@ async function put(col,key,val){
  renderMoney();renderPack();renderFood();renderInfo();renderRoute();renderPlan();
 }
 S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk",{})).map(([k,v])=>[k,Array.isArray(v)?v.length>0:!!v]));S.food=ls.get("mt-food",{});S.plan=ls.get("mt-plan",{});S.flt=ls.get("mt-flt",{});S.cpn=ls.get("mt-cpn",{});S.gift=ls.get("mt-gift",{});S.items=ls.get("mt-items",[]);
-function tab(t){if(t==="wx")t="info";if(!["plan","food","pack","money","info"].includes(t))t="plan";document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t);if(t==="food")renderFood()}
+function tab(t){if(t==="wx")t="info";if(!["plan","food","money","info"].includes(t))t="plan";document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t);if(t==="food")renderFood()}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
 document.getElementById("plan").addEventListener("toggle",e=>{const f=e.target.dataset&&e.target.dataset.f;if(f){foldOpen[f]=e.target.open;ls.set("mt-fold",foldOpen)}},true);
