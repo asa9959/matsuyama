@@ -361,6 +361,12 @@ body.mini-on #foodMap{top:116px}
 .lbtns a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:800;text-decoration:none}
 .lbtns a small{display:block;color:var(--mut);font-weight:600;font-size:13px;margin-top:2px}
 @media(prefers-color-scheme:dark){.dmap iframe{filter:invert(.9) hue-rotate(180deg) brightness(.95) contrast(.92)}}
+.ish small{font-weight:600;color:var(--mut);font-size:13px;margin-left:4px}
+.uwag{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}.uwag span em{font-style:normal;color:var(--mut);margin:0 3px}
+.uwag span{display:flex;align-items:baseline;gap:3px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;white-space:nowrap}
+.uwag span b{font-size:15px}.uwag span i{font-style:normal;color:var(--mut);font-size:11px;margin-left:auto}
+.uwag span.past{opacity:.4}.uwag span.nx{border-color:var(--or);background:light-dark(#fff1e3,#2a1d10);box-shadow:0 0 0 1px var(--or)}
+.uwal{display:inline-block;margin-top:6px;color:var(--gr);font-weight:700;font-size:14px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -441,20 +447,15 @@ body.mini-on #foodMap{top:116px}
     <div id="shTables"></div>
 
     </details>
-    <details class="isec" data-k="train"><summary><h2 class="secth">열차 · 우치코/오즈</h2><span class="ichev"></span></summary>
-      <p class="status" style="margin-top:4px">2일차(1/7 목) JR 특급 <b>우와카이(宇和海)</b> · 우치코·오즈 1일 패스로 특급 자유석 이용</p>
+    <details class="isec" data-k="train"><summary><h2 class="secth">JR 요산선 특급 · 우와카이 열차</h2><span class="ichev"></span></summary>
+      <p class="status" style="margin-top:4px">2일차 1/7(목) 우치코·오즈 · 1일 패스가 있으면 특급 자유석은 추가 요금 없이 타요.</p>
       <h3 class="ish">지금 운행 상황 (실시간)</h3>
       <div class="lbtns">
         <a href="https://www.jr-shikoku.co.jp/info/" target="_blank" rel="noopener">🚦 JR시코쿠 운행정보<small>지연·운휴 공식 안내</small></a>
         <a href="https://transit.yahoo.co.jp/traininfo/area/9/" target="_blank" rel="noopener">📢 시코쿠 노선 운행정보<small>Yahoo! 일본</small></a>
       </div>
-      <h3 class="ish">1/7 시간표 (구간별)</h3>
-      <div class="lbtns">
-        <a href="https://ekitan.com/ko/planner/limited-express/section/exm-110507/exs-110507001/sf-7282/st-7088?dt=20270107" target="_blank" rel="noopener">① 마쓰야마 → 우치코<small>에키탄 특급 시간표 (한국어)</small></a>
-        <a href="https://transit.yahoo.co.jp/search/result?from=%E5%86%85%E5%AD%90&to=%E4%BC%8A%E4%BA%88%E5%A4%A7%E6%B4%B2&y=2027&m=01&d=07&hh=12&m1=0&m2=0&type=1" target="_blank" rel="noopener">② 우치코 → 이요오즈<small>Yahoo! 환승 안내</small></a>
-        <a href="https://transit.yahoo.co.jp/search/result?from=%E4%BC%8A%E4%BA%88%E5%A4%A7%E6%B4%B2&to=%E6%9D%BE%E5%B1%B1%28%E6%84%9B%E5%AA%9B%E7%9C%8C%29&y=2027&m=01&d=07&hh=15&m1=0&m2=0&type=1" target="_blank" rel="noopener">③ 이요오즈 → 마쓰야마<small>Yahoo! 환승 안내</small></a>
-      </div>
-      <p class="status">우치코↔이요오즈는 특급으로 약 10분이에요. 특급이 1~2시간에 1대라 돌아오는 열차 시간을 미리 정해두세요.</p>
+      <div id="uwa"></div>
+      <p class="status">1/7 시간표 · 출처: 에키탄(JR 시간표 2026년 12월호 기준). 출발 전 다시 확인하세요.</p>
     </details>
     <h2 class="secth" style="margin-top:26px">숙소</h2>
     <div class="panel hotel" style="margin-top:10px">
@@ -724,6 +725,10 @@ const applyZ=z=>{zCur=z;document.body.style.zoom=z==="1"?"":z;const i=ZS.indexOf
 applyZ(zCur);
 document.getElementById("zBtn").onclick=()=>{const z=ZS[(ZS.indexOf(zCur)+1)%ZS.length];try{localStorage.setItem("mt-z",z)}catch(x){}applyZ(z)};
 {const IS=ls.get("mt-isec",{});document.querySelectorAll("details.isec").forEach(d=>{if(IS[d.dataset.k])d.open=true;d.addEventListener("toggle",()=>{IS[d.dataset.k]=d.open;ls.set("mt-isec",IS)})})}
+const UWA=[{"t": "마쓰야마 → 우치코", "m": "약 25분", "fare": "1,610엔", "u": "https://ekitan.com/ko/planner/limited-express/section/exm-110507/exs-110507001/sf-7282/st-7088?dt=20270107", "tr": [["05:48", "06:12", 1], ["06:49", "07:14", 3], ["08:11", "08:35", 5], ["09:07", "09:32", 7], ["10:30", "10:57", 9], ["11:30", "11:57", 11], ["12:30", "12:57", 13], ["13:30", "13:57", 15], ["14:30", "14:57", 17], ["15:30", "15:57", 19], ["16:30", "16:57", 21], ["17:30", "17:57", 23], ["18:30", "18:57", 25], ["19:30", "19:57", 27], ["20:30", "20:57", 29], ["22:00", "22:31", 31]]}, {"t": "우치코 → 이요오즈", "m": "약 10분", "fare": "780엔", "u": "https://ekitan.com/ko/planner/limited-express/section/exm-110507/exs-110507001/sf-7088/st-7059?dt=20270107", "tr": [["06:12", "06:21", 1], ["07:14", "07:23", 3], ["08:36", "08:45", 5], ["09:33", "09:42", 7], ["10:58", "11:08", 9], ["11:58", "12:08", 11], ["12:58", "13:08", 13], ["13:58", "14:08", 15], ["14:58", "15:08", 17], ["15:58", "16:08", 19], ["16:58", "17:08", 21], ["17:58", "18:08", 23], ["18:58", "19:08", 25], ["19:58", "20:08", 27], ["20:58", "21:07", 29], ["22:31", "22:40", 31]]}, {"t": "이요오즈 → 마쓰야마", "m": "약 45분", "fare": "1,840엔", "u": "https://ekitan.com/ko/planner/limited-express/section/exm-110507/exs-110507002/sf-7059/st-7282?dt=20270107", "tr": [["06:10", "06:55", 2], ["07:24", "08:04", 4], ["08:25", "09:06", 6], ["09:42", "10:18", 8], ["10:35", "11:19", 10], ["11:34", "12:19", 12], ["12:34", "13:19", 14], ["13:34", "14:19", 16], ["14:34", "15:19", 18], ["15:34", "16:19", 20], ["16:34", "17:17", 22], ["17:34", "18:18", 24], ["18:34", "19:17", 26], ["19:34", "20:18", 28], ["20:34", "21:19", 30], ["22:11", "22:47", 32]]}];
+function renderUwa(){const el=document.getElementById("uwa");if(!el)return;const now=new Date(),isDay=now.getFullYear()===2027&&now.getMonth()===0&&now.getDate()===7,hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ el.innerHTML=UWA.map((l,k)=>{const nx=isDay?l.tr.findIndex(r=>r[0]>=hm):-1;return '<h3 class="ish">'+"①②③"[k]+' '+l.t+' <small>'+l.m+' · 자유석 '+l.fare+'</small></h3><div class="uwag">'+l.tr.map((r,i)=>'<span class="'+(isDay&&r[0]<hm?"past":"")+(i===nx?" nx":"")+'"><b>'+r[0]+'</b><em>→</em>'+r[1]+'<i>'+r[2]+'호</i></span>').join("")+'</div><a class="uwal" href="'+l.u+'" target="_blank" rel="noopener">에키탄에서 보기 ›</a>'}).join("")}
+renderUwa();setInterval(renderUwa,60000);
 function sheetClose(){["pform","fform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true}
 function sheetOpen(id){sheetClose();document.getElementById("scrim").hidden=false;const f=document.getElementById(id);f.hidden=false;f.scrollTop=0}
 function openP(s,d){pId=s?s.id:null;const g=k=>document.getElementById(k);g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:(d??0);g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind||"":"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pDel").hidden=!s;sheetOpen("pform")}
