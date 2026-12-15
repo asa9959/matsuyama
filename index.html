@@ -367,10 +367,19 @@ body.mini-on #foodMap{top:116px}
 .uwag span b{font-size:15px}.uwag span i{font-style:normal;color:var(--mut);font-size:11px;margin-left:auto}
 .uwag span.past{opacity:.4}.uwag span.nx{border-color:var(--or);background:light-dark(#fff1e3,#2a1d10);box-shadow:0 0 0 1px var(--or)}
 .uwal{display:inline-block;margin-top:6px;color:var(--gr);font-weight:700;font-size:14px;text-decoration:none}
+.top2 .wrap{flex-wrap:nowrap;gap:6px}
+#nowW{min-width:0;overflow-wrap:anywhere}
+.hr{flex-shrink:0}
+.it .t,.row>div,.secth{min-width:0;overflow-wrap:anywhere}
+.sheet input,.sheet select{max-width:100%;min-width:0}
+@media(prefers-reduced-motion:no-preference){
+.sheet:not([hidden]){animation:rise .2s ease-out}
+@keyframes rise{from{transform:translate(-50%,100%)}}
+}
 </style>
 </head>
 <body>
-<header class="top2"><div class="wrap"><h1 class="sr">마쓰야마 여행</h1><button type="button" class="nw" id="nowW" hidden aria-label="오늘 날씨, 정보 탭에서 자세히"></button><div class="hr"><button type="button" class="zbtn" id="zBtn" aria-label="글자 크기 바꾸기"></button><div class="dday" id="dday"></div></div></div></header>
+<header class="top2"><div class="wrap"><h1 class="sr">마쓰야마 여행</h1><button type="button" class="nw" id="nowW" aria-label="오늘 날씨, 정보 탭에서 자세히">☁ 마쓰야마 날씨</button><div class="hr"><button type="button" class="zbtn" id="zBtn" aria-label="글자 크기 바꾸기"></button><div class="dday" id="dday"></div></div></div></header>
 <nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-t="plan">일정</button>
   <button class="tab" role="tab" data-t="food">식당</button>
@@ -399,7 +408,10 @@ body.mini-on #foodMap{top:116px}
         <div class="krw money" id="totK"></div>
         <div id="catBars" class="bal"></div>
       </div>
-      <form class="panel" id="eform" autocomplete="off">
+      <div><button type="button" id="eNew" class="btn">+ 지출 추가</button>
+        <div class="status" id="dbStat" role="status"></div>
+      </div>
+      <form class="panel sheet" id="eform" hidden autocomplete="off">
         <h3 style="font-size:22px" id="eTitle">지출 추가</h3>
         <label for="eDesc">내용</label><input id="eDesc" placeholder="예: 카도야 저녁, 노면전차" required>
         <div class="row">
@@ -407,8 +419,8 @@ body.mini-on #foodMap{top:116px}
           <div><label for="eCat">분류</label><select id="eCat"><option>식비</option><option>교통</option><option>입장료</option><option>쇼핑</option><option>숙박</option><option>기타</option></select></div>
         </div>
         <button class="btn" type="submit" id="eSave">추가</button>
-        <button class="btn ghost" type="button" id="eCancel" hidden style="width:100%;margin-top:8px;min-height:44px">수정 취소</button>
-        <div class="status" id="dbStat"></div>
+        <button class="btn ghost" type="button" id="eCancel" hidden style="width:100%;margin-top:8px;min-height:44px">취소</button>
+
       </form>
     </div>
     <div class="row" style="align-items:center;margin-top:22px">
@@ -425,7 +437,7 @@ body.mini-on #foodMap{top:116px}
     <div class="maps" style="margin-top:6px"><a href="https://www.google.com/search?q=%EB%A7%88%EC%93%B0%EC%95%BC%EB%A7%88+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">구글 날씨</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=380000" target="_blank" rel="noopener">일본 기상청 에히메현 예보</a></div>
     <details class="isec" data-k="flt"><summary><h2 class="secth">항공편</h2><span class="ichev"></span></summary>
     <div id="flights" class="grid2" style="margin-top:10px"></div>
-    <form class="panel" id="flform" hidden autocomplete="off" style="margin-top:14px">
+    <form class="panel sheet" id="flform" hidden autocomplete="off" style="margin-top:14px">
       <h3 style="font-size:22px" id="flTitle">항공편 수정</h3>
       <label for="flLabel">누가 타나요</label><input id="flLabel" required>
       <div class="row">
@@ -483,7 +495,7 @@ body.mini-on #foodMap{top:116px}
 
     <div id="bkSec" hidden>
     <h2 class="secth" style="margin-top:26px">백업 · 복원 <small style="font-size:14px;color:var(--mut)">관리자 화면</small></h2>
-    <p class="status" style="margin-top:2px">하루 한 번 클라우드(Firebase)에 자동 백업돼요 (최근 14일). 복원하면 모든 가족 화면에 반영돼요. 이 칸은 관리자 모드를 켠 기기에서만 보여요.</p>
+    <p class="status" style="margin-top:2px">하루 한 번 클라우드(Firebase)에 자동 백업돼요. 복원하면 모든 가족 화면에 반영돼요. 이 칸은 관리자 모드를 켠 기기에서만 보여요.</p>
     <ul class="bkl" id="bkList"></ul>
     <div class="maps" style="margin-top:8px"><button type="button" class="btn ghost" id="bkNow" style="width:auto;margin:0;min-height:40px;padding:6px 14px">지금 백업하기</button><button type="button" class="btn ghost" id="bkOff" style="width:auto;margin:0;min-height:40px;padding:6px 14px">이 기기에서 관리자 모드 끄기</button></div>
     </div>
@@ -559,17 +571,29 @@ const DAYS=[
    ["이동","김해 출발 1명: 시내에서 점심 후 오후 공항 이동","",[]]],
   tips:["셔틀 탑승 시간은 위 출국 안내 참고 (마쓰야마시역 정류장)","도로 사정에 따라 늦을 수 있으니 10~15분 전부터 기다리기","남은 엔화는 공항 가기 전 편의점에서 쓰기"]}
 ];
-const FOOD=[["r1",0,"저녁","카도야 도고점","우와지마식 도미밥, 자코텐","かどや 道後店"],
- ["r2",1,"점심","시모하가테이 등 우치코 거리 식당","","下芳我邸"],
- ["r3",1,"저녁","마쓰야마시역·긴텐가이 근처 식당","","銀天街 松山"],
- ["r4",2,"점심","아사히","나베야키 우동 (또는 코토리)","アサヒ 鍋焼きうどん 松山"],
- ["r5",2,"점심","코토리","나베야키 우동 (아사히 대신)","ことり 鍋焼きうどん 松山"],
- ["r6",2,"저녁","고시키 본점","마쓰야마식 도미 솥밥, 오색 소면 (또는 모토야마)","五志喜 本店 松山"],
- ["r7",2,"저녁","모토야마 본점","도미 솥밥 (고시키 대신)","鯛めし モトヤマ 松山"],
- ["r8",3,"점심","아키요시 본점","도미 솥밥, 오차즈케","秋嘉 本店 松山"],
- ["r9",3,"저녁","이요테쓰 다카시마야 식당가 또는 오카이도","","いよてつ髙島屋"],
- ["r10",4,"아침","호텔 조식","",""],
- ["r11",4,"점심","시내 간편 점심","김해 출발 1명","伊予鉄 松山市駅"]].map(x=>({id:x[0],day:x[1],meal:x[2],name:x[3],note:x[4],map:x[5]}));
+const localFood=[
+{"id": "umxkagl06nego", "day": null, "meal": "미정", "note": "", "name": "타이메시 아키요시 본점", "area": "마쓰야마 시내", "map": "鯛めし 秋嘉 本店 松山市大街道3丁目5-1", "hrs": "11:00–15:00, 17:30–20:30 · 공휴일 휴무", "off": "화"},
+{"id": "umxkbsvsl0nuh", "day": null, "meal": "미정", "note": "", "name": "토리지로", "area": "마쓰야마 시내", "map": "やきとり とり次郎 松山市大街道2-6-1", "hrs": "18:00–24:00 (금·토 ~1:00)", "off": "일"},
+{"id": "umxkd3a6o79t5", "day": null, "meal": "미정", "note": "", "name": "톤톤", "area": "마쓰야마 시내", "map": "豚かつ専門 とんとん 松山市大街道3-1-1", "hrs": "11:00–15:00, 17:00–21:30 · 연중무휴", "off": ""},
+{"id": "umxkeckedk7zn", "day": null, "meal": "미정", "note": "", "name": "고이치 마쓰치카", "area": "마쓰야마 시내", "map": "唐揚げ食堂ごいち まつちかタウン店 松山市湊町5-1-1", "hrs": "11:00–21:00 · 부정기 휴무", "off": ""},
+{"id": "umxkejjxwcr1a", "day": null, "meal": "미정", "note": "", "name": "고이치 본점", "area": "마쓰야마 시내", "map": "唐揚げ食堂ごいち 本店 松山市大街道3-1-2", "hrs": "11:00–21:00 · 연중무휴", "off": ""},
+{"id": "umxkelo161g1b", "day": null, "meal": "미정", "note": "", "name": "덴푸라 고텐 도고온천점", "area": "도고", "map": "道後天ぷら ご天 松山市道後湯之町20-13", "hrs": "11:00–21:00 · 부정기 휴무", "off": ""},
+{"id": "umxkf8fkh061j", "day": null, "meal": "미정", "note": "", "name": "아지고요미 쇼부", "area": "마쓰야마 시내", "map": "味暦 正生 松山市湊町6丁目4-14", "hrs": "11:30–13:30, 17:30–21:00 · 셋째 화요일도 휴무", "off": "월"},
+{"id": "umxkf8gitrpnp", "day": null, "meal": "미정", "note": "", "name": "카자쿠라", "area": "마쓰야마 시내", "map": "お好み焼き 佳桜 松山市千舟町1丁目2-18", "hrs": "11:00–15:00, 18:00–24:00", "off": "수"},
+{"id": "umxkf8hfm33hw", "day": null, "meal": "미정", "note": "", "name": "마돈나테이 마쓰야마공항점", "area": "공항", "map": "うどん処 マドンナ亭 松山空港", "hrs": "공항 영업시간 내", "off": ""},
+{"id": "umxkf8ibiumgh", "day": null, "meal": "미정", "note": "", "name": "마츠야 오카이도점", "area": "마쓰야마 시내", "map": "松屋 松山大街道店", "hrs": "24시간", "off": ""},
+{"id": "umxkf8j8dt441", "day": null, "meal": "미정", "note": "", "name": "코메다커피 오카이도점", "area": "마쓰야마 시내", "map": "コメダ珈琲店 松山大街道店 松山市二番町3丁目8-21", "hrs": "07:00–23:00 · 연중무휴", "off": ""},
+{"id": "umxkf8k59260b", "day": null, "meal": "미정", "note": "", "name": "유메노야 혼텐", "area": "마쓰야마 시내", "map": "夢の家 本店 松山市二番町", "hrs": "점심 11:30–13:30(평일), 저녁 17:00–24:00", "off": "일"},
+{"id": "umxkf8l1vpvzw", "day": null, "meal": "미정", "note": "", "name": "야키토리 마쓰다", "area": "마쓰야마 시내", "map": "焼き鳥 松田 本店 松山市三番町6-7-1", "hrs": "17:00–23:00 · 공휴일도 휴무", "off": "일"},
+{"id": "umxlc0zjnx7gn", "day": null, "meal": "미정", "note": "", "name": "카도야 오카이도점", "area": "마쓰야마 시내", "map": "かどや 大街道店 松山市大街道3-1-1", "hrs": "11:00–14:30, 17:00– · 1/1만 휴무", "off": ""},
+{"id": "umxlc10i44r6i", "day": null, "meal": "미정", "note": "", "name": "스시마루 본점", "area": "마쓰야마 시내", "map": "すし丸 本店 松山市二番町2-3-2", "hrs": "평일 11:00–14:00, 16:30–22:00 / 주말 11:00–22:00", "off": ""},
+{"id": "umxlc11evp08k", "day": null, "meal": "미정", "note": "", "name": "요네야", "area": "우치코", "map": "米屋 内子町内子1970", "hrs": "11:00–15:00 (저녁은 예약제)", "off": "화"},
+{"id": "umxlc12bnm19e", "day": null, "meal": "미정", "note": "", "name": "오즈로바타 아부라야", "area": "오즈", "map": "大洲炉端 油屋 大洲市大洲42", "hrs": "11:30–14:00, 17:30–22:00", "off": "월"},
+{"id": "umxlxj25h33pv", "day": null, "meal": "미정", "note": "", "name": "요시노야 오카이도", "area": "마쓰야마 시내", "map": "吉野家 大街道店", "hrs": "24시간", "off": ""},
+{"id": "umxn0vq8c20fa", "day": null, "meal": "미정", "note": "", "name": "타이메시 스바루", "area": "마쓰야마 시내", "map": "鯛めし すばる 松山市東雲町3-14", "hrs": "11:00–16:00", "off": "수목"},
+{"id": "umxnl6rmjh9nv", "day": null, "meal": "미정", "note": "", "name": "샤르무", "area": "우치코", "map": "シャルム 内子町内子2896", "hrs": "11:00–17:00 · 휴무일 정보가 사이트마다 달라요", "off": "월화금"},
+{"id": "umxnlevftvny6", "day": null, "meal": "미정", "note": "", "name": "우미토카모메", "area": "오즈", "map": "うみとカモメ山下別邸 大洲市", "hrs": "10:30–16:00", "off": "월"},
+{"id": "umxnlo4e60dhe", "day": null, "meal": "미정", "note": "", "name": "Shun", "area": "오즈", "map": "郷土料理 旬 大洲市大洲652", "hrs": "점심 위주 · 시간은 전화 확인 0893-23-4031", "off": "목"}];
 const MO={"아침":0,"점심":1,"간식":2,"저녁":3,"미정":4};
 const PH=[["식당",[["4명이에요.","4人です。","요닌 데스"],["추천 메뉴가 뭐예요?","おすすめは何ですか？","오스스메와 난데스카"],["이거 주세요.","これをください。","코레오 쿠다사이"],["앞접시 주세요.","取り皿をください。","토리자라오 쿠다사이"],["한국어 메뉴 있나요?","韓国語のメニューはありますか？","캉코쿠고노 메뉴와 아리마스카"],["계산해 주세요.","お会計お願いします。","오카이케 오네가이시마스"],["카드 되나요?","カードは使えますか？","카도와 츠카에마스카"]]],
  ["교통",[["이 전차 도고온천역 가나요?","この電車は道後温泉駅に行きますか？","코노 덴샤와 도고온센에키니 이키마스카"],["마쓰야마시역까지 가 주세요.","松山市駅までお願いします。","마츠야마시에키마데 오네가이시마스"],["이시테지까지 가 주세요.","石手寺までお願いします。","이시테지마데 오네가이시마스"],["어른 4장 주세요.","大人4枚ください。","오토나 욘마이 쿠다사이"],["특급 자유석은 어디예요?","特急の自由席はどこですか？","톳큐노 지유세키와 도코데스카"],["우치코역에서 내려요.","内子駅で降ります。","우치코에키데 오리마스"]]],
@@ -625,16 +649,16 @@ const jmaDay=d=>{if(!(JMA&&JMA.days&&JMA.days[d]&&jk(JMA.days[d].code)))return n
 function jmaLine(i){const x=jmaDay(tripDate(i));if(!x)return "";return '<div class="jmaB">'+jIco(x.y)+'<span><small>일본 기상청 예보</small><b>'+esc(x.t)+'</b>'+(x.pop!=null?' · 강수 '+x.pop+'%':'')+(x.min!=null&&x.max!=null?' · '+x.min+'°/'+x.max+'°':'')+(x.rel==="C"?' · 아직 변동 가능':'')+'</span></div>'}
 function jmaList(){if(!JMA||!JMA.days)return "";const ks=Object.keys(JMA.days).filter(d=>jk(JMA.days[d].code)&&d>=ymd(Date.now())).sort();if(!ks.length)return "";
  return '<h3 style="font-size:22px;margin-top:22px">일본 기상청 공식 예보</h3><p class="status" style="margin:2px 0 6px">에히메현 중예(마쓰야마) · '+new Date(JMA.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric"})+' 발표</p><ul class="jmal">'+ks.map(d=>{const x=jmaDay(d),tr=[0,1,2,3,4].some(i=>tripDate(i)===d);return '<li'+(tr?' class="trip"':'')+'><b>'+(+d.slice(5,7))+'/'+(+d.slice(8))+'</b>'+jIco(x.y)+'<span>'+esc(x.t)+'</span><span class="pp">'+(x.pop!=null?x.pop+'%':'')+'</span><span>'+(x.min!=null&&x.max!=null?x.min+'°/'+x.max+'°':'')+'</span></li>'}).join("")+'</ul>'}
-function renderWx(){const el=document.getElementById("wxBody");if(!W||!el)return;
+function renderWx(){const el=document.getElementById("wxBody");if(!el)return;if(!W){el.innerHTML='<p class="status">현재 날씨를 불러오지 못했어요.</p>'+jmaList();return;}
  const c=W.current,[cn]=WC(c.weather_code),nw=document.getElementById("nowW"),t0=W.daily.time.indexOf(c.time.slice(0,10));
  nw.innerHTML=ico(c.weather_code)+Math.round(c.temperature_2m)+'° '+cn+(t0>=0?' <small>'+Math.round(W.daily.temperature_2m_max[t0])+'°/'+Math.round(W.daily.temperature_2m_min[t0])+'°</small>':'');nw.hidden=false;
- dl=W.daily,trip=[0,1,2,3,4].map(i=>dl.time.indexOf(tripDate(i)));
+ const dl=W.daily,trip=[0,1,2,3,4].map(i=>dl.time.indexOf(tripDate(i)));
  const avail=new Date(2027,0,6-15);
  el.innerHTML='<div class="wxs">'+ico(c.weather_code)+'<div><b>지금 '+Math.round(c.temperature_2m)+'°</b> '+cn+'<small>체감 '+Math.round(c.apparent_temperature)+'° · 일본 시간 '+c.time.slice(11,16)+' 기준</small></div></div>'+
- (trip.some(k=>k>=0)?'<div class="wtrip">'+trip.map((k,i)=>{const J=jmaDay(tripDate(i));return '<div><b>'+DAYS[i].d+'</b>'+(J?jIco(J.y):k>=0?ico(dl.weather_code[k]):'')+(k>=0||J?((J&&J.max!=null?J.max:k>=0?Math.round(dl.temperature_2m_max[k]):'-')+'°/'+(J&&J.min!=null?J.min:k>=0?Math.round(dl.temperature_2m_min[k]):'-')+'°<br><span style="color:light-dark(#1d5fa8,#8cc0f5);font-weight:700">'+(J&&J.pop!=null?J.pop:k>=0?(dl.precipitation_probability_max[k]??0):'-')+'%</span>'):'<span class="status">-</span>')+'</div>'}).join("")+'</div>':'<p class="status" style="margin:8px 0 0">여행 날짜 예보는 '+(avail.getMonth()+1)+'월 '+avail.getDate()+'일쯤부터 나와요.</p>')+
+ (trip.some((k,i)=>k>=0||jmaDay(tripDate(i)))?'<div class="wtrip">'+trip.map((k,i)=>{const J=jmaDay(tripDate(i));return '<div><b>'+DAYS[i].d+'</b>'+(J?jIco(J.y):k>=0?ico(dl.weather_code[k]):'')+(k>=0||J?((J&&J.max!=null?J.max:k>=0?Math.round(dl.temperature_2m_max[k]):'-')+'°/'+(J&&J.min!=null?J.min:k>=0?Math.round(dl.temperature_2m_min[k]):'-')+'°<br><span style="color:light-dark(#1d5fa8,#8cc0f5);font-weight:700">'+(J&&J.pop!=null?J.pop:k>=0?(dl.precipitation_probability_max[k]??0):'-')+'%</span>'):'<span class="status">-</span>')+'</div>'}).join("")+'</div>':'<p class="status" style="margin:8px 0 0">여행 날짜 예보는 '+(avail.getMonth()+1)+'월 '+avail.getDate()+'일쯤부터 나와요.</p>')+
  (jmaList()?'<details class="fold" style="margin-top:12px"><summary>일본 기상청 7일 예보</summary><div>'+jmaList()+'</div></details>':'');
  renderPlan();}
-async function loadWx(){loadJma();try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=33.8392&longitude=132.7657&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&models=jma_seamless,best_match&timezone=Asia%2FTokyo&forecast_days=16");if(!r.ok)throw 0;W=mergeM(await r.json());ls.set("mt-wx",W);renderWx()}catch(e){if(!W&&(W=ls.get("mt-wx",null))){renderWx();document.getElementById("wxBody").insertAdjacentHTML("afterbegin",'<p class="status">인터넷 연결이 없어 마지막으로 받은 날씨를 보여줘요.</p>');return}if(!W)document.getElementById("wxBody").innerHTML='<p class="status">날씨를 불러오지 못했어요. 인터넷 연결을 확인하거나 아래 링크를 이용해 주세요.</p>'}}
+async function loadWx(){loadJma();try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=33.8392&longitude=132.7657&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&models=jma_seamless,best_match&timezone=Asia%2FTokyo&forecast_days=16");if(!r.ok)throw 0;W=mergeM(await r.json());ls.set("mt-wx",W);renderWx()}catch(e){if(!W&&(W=ls.get("mt-wx",null))){renderWx();document.getElementById("wxBody").insertAdjacentHTML("afterbegin",'<p class="status">인터넷 연결이 없어 마지막으로 받은 날씨를 보여줘요.</p>');return}if(!W)renderWx()}}
 function renderRoute(){}
 const FLT={incheon:{label:"인천 출발 3명",from:"인천",out:{no:"",dep:"",arr:""},back:{no:"",dep:"",arr:""}},kimhae:{label:"김해 출발 1명",from:"김해",out:{no:"BX703",dep:"16:35",arr:"17:40"},back:{no:"BX704",dep:"18:40",arr:"20:00"}}};
 const flt=k=>{const o=S.flt[k]||{};return {...FLT[k],...o,out:{...FLT[k].out,...(o.out||{})},back:{...FLT[k].back,...(o.back||{})}}};
@@ -697,10 +721,10 @@ function renderPlan(){const el=document.getElementById("planBody");if(!el)return
   '<ul class="cl">'+its.map(itemHtml).join("")+'</ul><div class="adds"><button type="button" data-padd="'+i+'">+ 항목 추가</button><button type="button" data-fadd="'+i+'">+ 식당 추가</button></div></section>'});
  const pre=document.getElementById("planPre");if(ti>0){pre.innerHTML=html.slice(0,ti).join("");el.innerHTML=html.slice(ti).join("")}else{pre.innerHTML="";el.innerHTML=html.join("")}
  renderDayMap()}
-function renderDayMap(){const el=document.getElementById("dayMap");if(!el)return;const E=encodeURIComponent,pl=[],add=m=>{if(!pl.some(p=>p[1]===m[1]))pl.push(m)};
+function renderDayMap(){const el=document.getElementById("dayMap");if(!el)return;const E=encodeURIComponent,pl=[],add=m=>{if(!pl.length||pl[pl.length-1][1]!==m[1])pl.push(m)};
  dayItems(mapDay).forEach(x=>{if(x.t==="p")maps(x.s.maps).forEach(add);else if(x.t==="f"&&(x.f.name!=="호텔 조식"||x.f.map)){const q=fq(x.f),l=pl[pl.length-1];if(!(l&&(l[1].includes(q)||q.includes(l[1]))))add([x.f.name,q])}});
  const HQ="愛媛県松山市湊町5丁目2番地2号";if(mapDay>=1&&mapDay<=3&&pl.length&&pl[0][1]!==HQ)pl.unshift(["호텔",HQ]);
- const nq=q=>/愛媛|松山|内子|大洲|〒|Ehime|Matsuyama/i.test(q)?q:q+" 愛媛県",q=pl.slice(0,12).map(p=>nq(p[1]));
+ const nq=q=>/愛媛|松山|内子|大洲/i.test(q)?q:q+" 愛媛県",q=pl.map(p=>nq(p[1]));
  let src,app,label,legs="";const T=mapMode==="w"?"walking":"transit",ML=mapMode==="w"?"도보":"대중교통",nm=k=>pl[k]?pl[k][0]:"",sh=t=>t.length>9?t.slice(0,8)+"…":t;
  const route=(a,b)=>{src="https://maps.google.com/maps?output=embed&hl=ko&saddr="+E(a)+"&daddr="+E(b)+"&dirflg="+mapMode;app="https://www.google.com/maps/dir/?api=1&origin="+E(a)+"&destination="+E(b)+"&travelmode="+T};
  const pin=x=>{src="https://maps.google.com/maps?output=embed&hl=ko&q="+E(x);app=M(x)};
@@ -729,14 +753,14 @@ const UWA=[{"t": "마쓰야마 → 우치코", "m": "약 25분", "fare": "1,610�
 function renderUwa(){const el=document.getElementById("uwa");if(!el)return;const now=new Date(),isDay=now.getFullYear()===2027&&now.getMonth()===0&&now.getDate()===7,hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
  el.innerHTML=UWA.map((l,k)=>{const nx=isDay?l.tr.findIndex(r=>r[0]>=hm):-1;return '<h3 class="ish">'+"①②③"[k]+' '+l.t+' <small>'+l.m+' · 자유석 '+l.fare+'</small></h3><div class="uwag">'+l.tr.map((r,i)=>'<span class="'+(isDay&&r[0]<hm?"past":"")+(i===nx?" nx":"")+'"><b>'+r[0]+'</b><em>→</em>'+r[1]+'<i>'+r[2]+'호</i></span>').join("")+'</div><a class="uwal" href="'+l.u+'" target="_blank" rel="noopener">에키탄에서 보기 ›</a>'}).join("")}
 renderUwa();setInterval(renderUwa,60000);
-function sheetClose(){["pform","fform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true}
-function sheetOpen(id){sheetClose();document.getElementById("scrim").hidden=false;const f=document.getElementById(id);f.hidden=false;f.scrollTop=0}
+function sheetClose(){["pform","fform","eform","flform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true;document.body.style.overflow=""}
+function sheetOpen(id){sheetClose();document.getElementById("scrim").hidden=false;document.body.style.overflow="hidden";const f=document.getElementById(id);f.hidden=false;f.scrollTop=0}
 function openP(s,d){pId=s?s.id:null;const g=k=>document.getElementById(k);g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:(d??0);g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind||"":"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pDel").hidden=!s;sheetOpen("pform")}
 const plain=s=>({day:+s.day,ord:+s.ord||0,time:s.time||"",kind:s.kind,title:s.title,note:s.note||"",maps:s.maps||""});
-function foods(){const ids=new Set(FOOD.map(f=>f.id));return FOOD.map(f=>({...f,...(S.food[f.id]||{})})).concat(Object.entries(S.food).filter(([k,v])=>!ids.has(k)&&v).map(([k,v])=>({...v,id:k}))).filter(f=>f&&!f.del&&f.name)}
+function foods(){const FOOD=synced.has("food") ? [] : localFood;const ids=new Set(FOOD.map(f=>f.id));return FOOD.map(f=>({...f,...(S.food[f.id]||{})})).concat(Object.entries(S.food).filter(([k,v])=>!ids.has(k)&&v).map(([k,v])=>({...v,id:k}))).filter(f=>f&&!f.del&&f.name)}
 const hasDay=f=>f.day!==null&&f.day!==undefined&&f.day!==""&&!isNaN(+f.day)&&DAYS[+f.day];
 let fSel=null,fMapSrc="",fOpen=false;
-const fq=f=>{const q=f.map||f.name+" 松山";return /愛媛|松山|内子|大洲|〒|Ehime|Matsuyama/i.test(q)?q:q+" 愛媛県"};
+const fq=f=>{const q=f.map||f.name;return /愛媛|松山|内子|大洲/i.test(q)?q:q+" 愛媛県"};
 const AREAS=["마쓰야마 시내","도고","공항","우치코","오즈"];let fArea=null;
 function areaOf(f){if(AREAS.includes(f.area))return f.area;const t=(f.name||"")+" "+(f.map||"")+" "+(f.note||"");return /道後|도고/.test(t)?"도고":/内子|우치코/.test(t)?"우치코":/大洲|오즈/.test(t)?"오즈":/空港|공항/.test(t)?"공항":"마쓰야마 시내"}
 function renderFood(){const el=document.getElementById("foodList");if(!el)return;
@@ -747,7 +771,7 @@ function renderFood(){const el=document.getElementById("foodList");if(!el)return
  document.getElementById("foodCnt").textContent=done+"/"+fs.length;
  el.innerHTML=fs.length?fs.map(f=>{const d=ck("f_"+f.id),dd=hasDay(f),hasMap=f.name!=="호텔 조식"||f.map;return '<li class="it'+(d?' d':'')+(f.id===fSel?' sel':'')+'" data-fs="'+esc(f.id)+'"><button class="cb" data-ck="f_'+esc(f.id)+'" aria-pressed="'+d+'" aria-label="다녀옴 표시"></button><div class="t"><span class="tx">'+esc(f.name)+'</span>'+offW(f)+'<small>'+(f.hrs?'🕐 '+esc(f.hrs)+(f.off?' · ':'')+'':'')+(f.off?'<span>'+esc(f.off.split("").join("·"))+' 휴무</span>':'')+(f.hrs||f.off?'<br>':'')+(dd?'<b style="color:var(--gr)">'+(+f.day+1)+'일차 '+(f.meal&&f.meal!=="미정"?esc(f.meal):"")+'</b> · ':'')+(f.note?esc(f.note)+' · ':'')+(hasMap?'<a href="#" data-fm="'+esc(f.id)+'">지도</a>':'')+'</small></div><button class="more" data-fe="'+esc(f.id)+'" aria-label="수정">⋯</button></li>'}).join(""):'<li class="status" style="list-style:none;padding:10px 0">아직 식당이 없어요.</li>';
  const box=document.getElementById("foodMap"),cand=fs.filter(f=>f.name!=="호텔 조식"||f.map);if(!cand.length){box.innerHTML="";fMapSrc="";return}const fopen=fOpen||wideMQ.matches;
- const sel=cand.find(f=>f.id===fSel)||cand[0];if(!fSel){fSel=sel.id;const l0=el.querySelector('[data-fs="'+sel.id+'"]');if(l0)l0.classList.add("sel")}const src="https://maps.google.com/maps?output=embed&hl=ko&q="+encodeURIComponent(fq(sel));
+ const sel=cand.find(f=>f.id===fSel)||cand[0];if(!fSel){fSel=sel.id;const l0=el.querySelector('[data-fs="'+CSS.escape(sel.id)+'"]');if(l0)l0.classList.add("sel")}const src="https://maps.google.com/maps?output=embed&hl=ko&q="+encodeURIComponent(fq(sel));
  if(!box.querySelector("iframe")){box.innerHTML='<button type="button" class="mtog" data-ft="1"></button><div class="dmap"><div class="box"><iframe loading="lazy" title="식당 지도"></iframe></div><p class="status fmh" style="margin-top:6px"></p><a class="appbtn" target="_blank" rel="noopener">📍 구글맵 앱으로 여기까지 길찾기</a></div>'}
  box.querySelector(".mtog").innerHTML=fopen?'<span>🗺 지도 접기</span><span>▴</span>':'<span>🗺 지도 보기 <small>'+esc(sel.name)+'</small></span><span>▾</span>';box.querySelector(".mtog").setAttribute("aria-expanded",fopen);box.querySelector(".dmap").hidden=!fopen;
  box.querySelector(".fmh").innerHTML='<b>'+esc(sel.name)+'</b> · 목록에서 식당 이름을 누르면 바뀌어요';
@@ -802,15 +826,19 @@ document.getElementById("rate").oninput=e=>{rate=+e.target.value||900;rateAuto=f
 document.getElementById("copyExp").onclick=async e=>{const ex=[...S.exp].sort((a,b)=>(a.at||0)-(b.at||0));const tot=ex.reduce((s,x)=>s+(+x.amt||0),0);const txt="마쓰야마 여행 지출 (100엔="+rate+"원)\n"+ex.map(x=>new Date(x.at||0).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+x.cat+" "+x.desc+" "+yen(+x.amt||0)+" ("+won(+x.amt||0)+")").join("\n")+"\n합계 "+yen(tot)+" (약 "+won(tot)+")";
  try{await navigator.clipboard.writeText(txt);e.target.textContent="복사했어요"}catch(err){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");e.target.textContent="복사했어요"}catch(x){}t.remove()}setTimeout(()=>e.target.textContent="지출 내역 복사하기",2000)};
 let eEdit=null,undoT=0;
-const eReset=()=>{eEdit=null;document.getElementById("eTitle").textContent="지출 추가";document.getElementById("eSave").textContent="추가";document.getElementById("eCancel").hidden=true;document.getElementById("eDesc").value="";document.getElementById("eAmt").value=""};
+const eReset=()=>{sheetClose();eEdit=null;document.getElementById("eTitle").textContent="지출 추가";document.getElementById("eSave").textContent="추가";document.getElementById("eCancel").hidden=true;document.getElementById("eDesc").value="";document.getElementById("eAmt").value=""};
 document.getElementById("eCancel").onclick=eReset;
+document.getElementById("eNew").onclick=()=>{eReset();sheetOpen("eform");document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").focus()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")sheetClose()});
+addEventListener("hashchange",sheetClose);
+for(const form of document.querySelectorAll(".sheet"))document.body.append(form);
 document.getElementById("eform").onsubmit=e=>{e.preventDefault();const amt=+document.getElementById("eAmt").value,desc=document.getElementById("eDesc").value.trim();
  if(!(amt>0)||!desc)return;const old=eEdit&&S.exp.find(x=>x.id===eEdit);
  const x={id:old?old.id:id(),desc,amt,cat:document.getElementById("eCat").value,at:old?old.at||Date.now():Date.now()};put("exp",x.id,x);
  stat((old?"수정했어요: ":"추가했어요: ")+desc+" "+yen(amt));eReset()};
 const toast=document.getElementById("toast");
 function undo(msg,fn){toast.querySelector("span").textContent=msg;toast.hidden=false;toast.querySelector("button").onclick=()=>{fn();toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,8000)}
-document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-eed]");if(ed){const x=S.exp.find(v=>v.id===ed.dataset.eed);if(!x)return;eEdit=x.id;document.getElementById("eTitle").textContent="지출 수정";document.getElementById("eSave").textContent="수정 저장";document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").value=x.desc;document.getElementById("eAmt").value=x.amt;document.getElementById("eCat").value=x.cat;document.getElementById("eform").scrollIntoView({block:"nearest"});document.getElementById("eAmt").focus();return}
+document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-eed]");if(ed){const x=S.exp.find(v=>v.id===ed.dataset.eed);if(!x)return;eEdit=x.id;document.getElementById("eTitle").textContent="지출 수정";document.getElementById("eSave").textContent="수정 저장";document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").value=x.desc;document.getElementById("eAmt").value=x.amt;document.getElementById("eCat").value=x.cat;sheetOpen("eform");document.getElementById("eAmt").focus();return}
  const b=e.target.closest("[data-del]");if(!b)return;const x=S.exp.find(v=>v.id===b.dataset.del);if(!x)return;if(eEdit===x.id)eReset();put("exp",x.id,null);
  toast.querySelector("span").textContent="삭제했어요: "+x.desc+" "+yen(+x.amt||0);toast.hidden=false;toast.querySelector("button").onclick=()=>{put("exp",x.id,{...x});toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,7000)};
 document.getElementById("fDay").innerHTML='<option value="">날짜 미정</option>'+DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
@@ -821,7 +849,7 @@ document.getElementById("fOff").onclick=e=>{const b=e.target.closest("[data-w]")
 document.getElementById("fArea").onclick=e=>{const b=e.target.closest("[data-fa]");if(!b)return;fArea=b.dataset.fa||null;fSel=null;renderFood()};
 document.getElementById("foodList").onclick=e=>{const a=e.target.closest("[data-fm]");if(a){e.preventDefault();fSel=a.dataset.fm;fOpen=true;renderFood();document.getElementById("foodMap").scrollIntoView({behavior:"smooth",block:"start"});return}
  const t=e.target.closest("button");if(t&&t.dataset.fe){openF(foods().find(f=>f.id===t.dataset.fe));return}const li=e.target.closest("li.it");if(!li||e.target.closest("a"))return;if(!e.target.closest(".cb")&&li.querySelector("[data-fm]")){fSel=li.dataset.fs;fOpen=true;renderFood();const m=document.getElementById("foodMap");if(m.getBoundingClientRect().top<60||m.getBoundingClientRect().bottom>innerHeight)m.scrollIntoView({behavior:"smooth",block:"start"});return}toggleCk(li)};
-function foodDel(k){const f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(JSON.stringify(S.food[k])):null;if(f&&FOOD.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",k,null);undo("삭제했어요: "+(f?f.name:"식당"),()=>put("food",k,prev))}
+function foodDel(k){const f=foods().find(x=>x.id===k),prev=S.food[k]?JSON.parse(JSON.stringify(S.food[k])):null;if(f&&!synced.has("food")&&localFood.some(x=>x.id===f.id))put("food",f.id,{...f,del:true});else put("food",k,null);undo("삭제했어요: "+(f?f.name:"식당"),()=>put("food",k,prev))}
 document.getElementById("pDay").innerHTML=DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.querySelectorAll(".pcancel").forEach(b=>b.onclick=sheetClose);
 function toggleCk(li){const b=li&&li.querySelector(".cb");if(!b)return;if(b.dataset.cp){const k=b.dataset.cp;put("cpn",k,{done:!(S.cpn[k]&&S.cpn[k].done)})}else if(b.dataset.ck){const k=b.dataset.ck;put("chk",k,{done:!ck(k)})}}
@@ -840,10 +868,10 @@ document.getElementById("pDel").onclick=()=>{const sx=[0,1,2,3,4].flatMap(stepsO
 document.getElementById("fDel").onclick=()=>{if(fEdit)foodDel(fEdit);sheetClose()};
 document.getElementById("pform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("pText"))return;const d=+g("pDay");const old=pId?[...Array(5).keys()].flatMap(stepsOf).find(x=>x.id===pId):null;
  const ord=old&&+old.day===d?old.ord:Math.max(-1,...stepsOf(d).map(x=>+x.ord||0))+1;put("plan",pId||"p"+id(),{day:d,ord,time:document.getElementById("pTime").value,kind:g("pKind")||"일정",title:g("pText"),note:g("pNote"),maps:document.getElementById("pMaps").value.trim()});sheetClose()};
-document.getElementById("flights").onclick=e=>{const b=e.target.closest("[data-fl]");if(!b)return;flEdit=b.dataset.fl;const f=flt(flEdit),g=k=>document.getElementById(k);g("flTitle").textContent=f.label+" 항공편";g("flLabel").value=f.label;g("flOutNo").value=f.out.no;g("flOutDep").value=f.out.dep;g("flOutArr").value=f.out.arr;g("flBackNo").value=f.back.no;g("flBackDep").value=f.back.dep;g("flBackArr").value=f.back.arr;document.getElementById("flPick").hidden=flEdit!=="incheon";g("flform").hidden=false;g("flform").scrollIntoView({block:"nearest"});g("flOutNo").focus()};
+document.getElementById("flights").onclick=e=>{const b=e.target.closest("[data-fl]");if(!b)return;flEdit=b.dataset.fl;const f=flt(flEdit),g=k=>document.getElementById(k);g("flTitle").textContent=f.label+" 항공편";g("flLabel").value=f.label;g("flOutNo").value=f.out.no;g("flOutDep").value=f.out.dep;g("flOutArr").value=f.out.arr;g("flBackNo").value=f.back.no;g("flBackDep").value=f.back.dep;g("flBackArr").value=f.back.arr;document.getElementById("flPick").hidden=flEdit!=="incheon";sheetOpen("flform");g("flOutNo").focus()};
 document.getElementById("flPick").onclick=e=>{const b=e.target.closest("[data-pk]");if(!b)return;const [w,h1,m1,h2,m2]=b.dataset.pk.split(":");const W2=w==="out"?"Out":"Back";document.getElementById("fl"+W2+"Dep").value=h1+":"+m1;document.getElementById("fl"+W2+"Arr").value=h2+":"+m2};
-document.getElementById("flform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();put("flt",flEdit,{label:g("flLabel")||FLT[flEdit].label,out:{no:g("flOutNo").toUpperCase(),dep:g("flOutDep"),arr:g("flOutArr")},back:{no:g("flBackNo").toUpperCase(),dep:g("flBackDep"),arr:g("flBackArr")}});document.getElementById("flform").hidden=true};
-document.getElementById("flform").querySelector(".pcancel").onclick=()=>{document.getElementById("flform").hidden=true};
+document.getElementById("flform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();put("flt",flEdit,{label:g("flLabel")||FLT[flEdit].label,out:{no:g("flOutNo").toUpperCase(),dep:g("flOutDep"),arr:g("flOutArr")},back:{no:g("flBackNo").toUpperCase(),dep:g("flBackDep"),arr:g("flBackArr")}});sheetClose()};
+document.getElementById("flform").querySelector(".pcancel").onclick=()=>{sheetClose()};
 const show=document.getElementById("show");
 const big=(ja,ko,sub)=>{document.getElementById("sJa").textContent=ja;document.getElementById("sKo").textContent=ko;document.getElementById("sSub").textContent=sub||"";show.hidden=false};
 document.getElementById("taxiBtn").onclick=()=>big("このホテルまでお願いします。","이 호텔까지 가 주세요.","レフ松山市駅 by ベッセルホテルズ\n愛媛県松山市湊町5丁目2番地2号\nTEL 089-915-8111");
@@ -870,10 +898,10 @@ function rainNote(i){const dl=W&&W.daily,k=dl?dl.time.indexOf(tripDate(i)):-1,J=
 document.getElementById("sosBtn").onclick=()=>big("救急車をお願いします。","구급차를 불러 주세요.","韓国からの旅行者です。日本語があまり話せません。\n宿泊先: レフ松山市駅 by ベッセルホテルズ (089-915-8111)");
 
 /* ---------- 백업 · 복원 (클라우드: Firestore "gift" 컬렉션의 bk_ 문서) ---------- */
-const BK=["plan","food","exp","cpn","flt"];
+const BK=["plan","food","exp","cpn","flt","chk","items"];
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const bkT=t=>{const d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-const snapNow=why=>({at:Date.now(),why:why||"",json:JSON.stringify({plan:S.plan,food:S.food,exp:S.exp,cpn:S.cpn,flt:S.flt})});
+const snapNow=why=>({at:Date.now(),why:why||"",json:JSON.stringify({plan:S.plan,food:S.food,exp:S.exp,cpn:S.cpn,flt:S.flt,chk:S.chk,items:S.items})});
 const ready=()=>db&&BK.every(c=>synced.has(c));
 const isAdmin=()=>ls.get("mt-admin",false)===true;
 const bkCol=()=>db.collection("gift");
@@ -882,18 +910,40 @@ async function autoBk(){if(!ready())return;const ref=bkCol().doc("bk_"+dkey(Date
  try{await db.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists)tx.set(ref,snapNow())});if(isAdmin())renderBk()}catch(e){}}
 async function renderBk(){const sec=document.getElementById("bkSec");sec.hidden=!isAdmin();if(sec.hidden)return;const el=document.getElementById("bkList");
  if(!db){el.innerHTML='<li><small>인터넷에 연결돼야 백업을 볼 수 있어요.</small></li>';return}
- try{const qs=await bkCol().get({source:"server"}).catch(()=>bkCol().get());const old=Date.now()-15*864e5;
-  bkCache=qs.docs.filter(d=>d.id.startsWith("bk_")).map(d=>({id:d.id,...d.data()})).filter(b=>{if(b.at<old){bkCol().doc(b.id).delete().catch(()=>{});return false}return true}).sort((x,y)=>y.at-x.at);
+ try{const qs=await bkCol().get({source:"server"}).catch(()=>bkCol().get());
+  bkCache=qs.docs.filter(d=>d.id.startsWith("bk_")).map(d=>({id:d.id,...d.data()})).sort((x,y)=>y.at-x.at);
  }catch(e){el.innerHTML='<li><small>백업 목록을 불러오지 못했어요.</small></li>';return}
  el.innerHTML=bkCache.length?bkCache.map((b,k)=>{let d={plan:{},food:{},exp:[]};try{d=JSON.parse(b.json)}catch(e){}return '<li><div>'+bkT(b.at)+(b.why?' · '+esc(b.why):' · 자동')+'<br><small>일정 수정 '+Object.keys(d.plan||{}).length+' · 식당 '+Object.keys(d.food||{}).length+' · 지출 '+(d.exp||[]).length+'건</small></div><button type="button" class="btn ghost" data-rs="'+k+'" style="width:auto;margin:0;min-height:38px;padding:4px 12px">이 시점으로 복원</button></li>'}).join(""):'<li><small>아직 백업이 없어요. 공유 데이터를 불러오면 자동으로 만들어져요.</small></li>'}
 async function restoreBk(b){let D;try{D=JSON.parse(b.json)}catch(e){return}
+ if(!Array.isArray(D?.exp)||!["plan","food","cpn","flt"].every(c=>D[c]&&typeof D[c]==="object"&&!Array.isArray(D[c])))return stat("백업 형식이 올바르지 않아요.");
  const ops=[];
+ if(D.chk){
+   for(const k of new Set([...Object.keys(S.chk),...Object.keys(D.chk)])){
+     if(S.chk[k]!==D.chk[k])ops.push(["chk",k,D.chk[k]==null?null:{done:!!D.chk[k]}]);
+   }
+ }
+ if(Array.isArray(D.items)){
+   const ids=new Set(D.items.map(x=>x.id));
+   for(const x of S.items)if(!ids.has(x.id))ops.push(["items",x.id,null]);
+   for(const x of D.items)if(JSON.stringify(x)!==JSON.stringify(S.items.find(y=>y.id===x.id)))ops.push(["items",x.id,x]);
+ }
  ["plan","food","cpn","flt"].forEach(c=>{const cur=S[c]||{},old=D[c]||{};new Set([...Object.keys(cur),...Object.keys(old)]).forEach(k=>{const o=old[k]??null;if(JSON.stringify(cur[k]??null)!==JSON.stringify(o))ops.push([c,k,o])})});
  const cm=Object.fromEntries(S.exp.map(x=>[x.id,x])),om=Object.fromEntries((D.exp||[]).map(x=>[x.id,x]));
  new Set([...Object.keys(cm),...Object.keys(om)]).forEach(k=>{if(JSON.stringify(cm[k]??null)!==JSON.stringify(om[k]??null))ops.push(["exp",k,om[k]??null])});
  if(!ops.length){stat("이미 그 시점과 같아요.");return}
  if(!confirm(bkT(b.at)+" 백업으로 되돌릴까요?\n바뀌는 항목 "+ops.length+"개. 가족 모두의 화면에 반영돼요.\n(지금 상태는 '복원 전' 백업으로 남겨둘게요)"))return;
- await bkCol().doc("bk_m"+Date.now()).set(snapNow("복원 전 상태"));for(const [c,k,v] of ops)await put(c,k,v);stat("백업 시점으로 복원했어요 ("+ops.length+"개 항목).");renderBk()}
+ try{
+ if(!ready()||ops.length>=500)throw Error();
+ const batch=db.batch();
+ batch.set(bkCol().doc("bk_m"+Date.now()),snapNow("복원 전 상태"));
+ for(const [c,k,v] of ops){
+   if(typeof k!=="string"||!k||k.includes("/"))throw Error();
+   const ref=db.collection(c).doc(k);
+   if(v===null)batch.delete(ref);else batch.set(ref,v);
+ }
+ await batch.commit();
+ }catch(e){stat("복원에 실패했어요. 연결과 백업 내용을 확인해 주세요.");return}
+ stat("백업 시점으로 복원했어요 ("+ops.length+"개 항목).");renderBk()}
 document.getElementById("bkList").onclick=e=>{const b=e.target.closest("[data-rs]");if(!b)return;const x=bkCache[+b.dataset.rs];if(x)restoreBk(x)};
 document.getElementById("bkNow").onclick=async()=>{if(!ready()){stat("공유 데이터를 아직 불러오는 중이에요.");return}await bkCol().doc("bk_m"+Date.now()).set(snapNow("직접 백업"));stat("지금 상태를 클라우드에 백업했어요.");renderBk()};
 document.getElementById("bkOff").onclick=()=>{ls.set("mt-admin",false);renderBk()};
@@ -906,14 +956,17 @@ renderAll();loadWx();loadFx();fxLabel();if("serviceWorker" in navigator&&locatio
 setInterval(loadWx,15*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
 tab(location.hash.slice(1));adminHash();renderBk();
 stat("이 기기에 저장 중");
-(()=>{try{if(!window.firebase){stat("인터넷 연결을 확인해 주세요. 지금은 이 기기에만 저장돼요.");return}
+(()=>{try{if(location.hostname!=="matsuyama.web.app"&&location.hostname!=="matsuyama.firebaseapp.com"){stat("이 기기에만 저장돼요.");return}if(!window.firebase){stat("인터넷 연결을 확인해 주세요. 지금은 이 기기에만 저장돼요.");return}
  firebase.initializeApp({apiKey:"AIzaSyDKeGpfNYvX8x2RV6uVRNP-fcqtovKL2Ek",authDomain:"matsuyama-trip-cc3a0.firebaseapp.com",projectId:"matsuyama-trip-cc3a0",storageBucket:"matsuyama-trip-cc3a0.firebasestorage.app",messagingSenderId:"404790488927",appId:"1:404790488927:web:685488a35d642dbcccd0ea"});
  db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
  stat("가족과 공유 중: 추가한 내용이 모두에게 바로 보여요.");
  const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs);synced.add(col);renderMoney();renderPack();renderFood();renderRoute();renderPlan()},e=>stat("공유 데이터를 불러오지 못했어요: "+(e&&e.code||"오류")));
  sub("exp",ds=>S.exp=ds.map(d=>({...d.data(),id:d.id})));
  sub("chk",ds=>{S.chk={};ds.forEach(d=>{const v=d.data();S.chk[d.id]=v.done!=null?!!v.done:(v.by||[]).length>0})});
- sub("food",ds=>{S.food={};ds.forEach(d=>S.food[d.id]=d.data())});
+ sub("food",ds=>{
+   S.food={};
+   for(const doc of ds)S.food[doc.id]=doc.data();
+ });
  sub("plan",ds=>{S.plan={};ds.forEach(d=>S.plan[d.id]=d.data())});
  ["flt","cpn"].forEach(c=>sub(c,ds=>{S[c]={};ds.forEach(d=>S[c][d.id]=d.data());renderInfo()}));
  sub("items",ds=>S.items=ds.map(d=>({...d.data(),id:d.id})));

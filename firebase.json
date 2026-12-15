@@ -1,9 +1,13 @@
 {
+  "firestore": { "rules": "firestore.rules" },
   "hosting": {
     "site": "matsuyama",
     "public": ".",
     "ignore": [
       "firebase.json",
+      "firestore.rules",
+      "**/*.log",
+      ".github/**",
       "README.md",
       ".firebaserc",
       "**/.*",
