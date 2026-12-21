@@ -395,7 +395,6 @@ body[data-tab=info] .wrap{max-width:920px}
 <nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-t="plan">일정</button>
   <button class="tab" role="tab" data-t="food">식당</button>
-  <button class="tab" role="tab" data-t="money">지출</button>
   <button class="tab" role="tab" data-t="info">정보</button>
 </div></nav>
 <main class="wrap">
@@ -410,36 +409,6 @@ body[data-tab=info] .wrap{max-width:920px}
     </div>
     <div class="mapchips" id="fArea" style="margin-top:10px"></div>
     <ul class="cl" id="foodList"></ul>
-  </section>
-  <section class="pane" id="money">
-        <div class="grid2">
-      <div class="panel">
-        <div style="font-weight:700">지금까지 쓴 돈</div>
-        <div class="big money" id="tot">¥0</div>
-        <div class="krw money" id="totK"></div>
-        <div id="catBars" class="bal"></div>
-      </div>
-      <div><button type="button" id="eNew" class="btn">+ 지출 추가</button>
-        <div class="status" id="dbStat" role="status"></div>
-      </div>
-      <form class="panel sheet" id="eform" hidden autocomplete="off">
-        <h3 style="font-size:22px" id="eTitle">지출 추가</h3>
-        <label for="eDesc">내용</label><input id="eDesc" placeholder="예: 카도야 저녁, 노면전차" required>
-        <div class="row">
-          <div><label for="eAmt">금액 (엔)</label><input id="eAmt" type="number" inputmode="numeric" min="1" placeholder="3200" required></div>
-          <div><label for="eCat">분류</label><select id="eCat"><option>식비</option><option>교통</option><option>입장료</option><option>쇼핑</option><option>숙박</option><option>기타</option></select></div>
-        </div>
-        <button class="btn" type="submit" id="eSave">추가</button>
-        <button class="btn ghost" type="button" id="eCancel" hidden style="width:100%;margin-top:8px;min-height:44px">취소</button>
-
-      </form>
-    </div>
-    <div class="row" style="align-items:center;margin-top:22px">
-      <h3 style="font-size:24px;flex:1 1 auto">지출 내역</h3>
-      <div style="flex:0 1 210px"><label for="rate" style="margin:0 0 4px">환율 (100엔당 원)</label><input id="rate" type="number" inputmode="decimal" step="0.1" value="900"><div class="status" id="fxStat" style="margin-top:4px"></div></div>
-    </div>
-        <ul class="elist" id="elist"></ul>
-    <button type="button" class="btn ghost" id="copyExp" style="margin-top:12px">지출 내역 복사하기</button>
   </section>
   <section class="pane" id="info">
     <div class="info-head">
@@ -622,8 +591,6 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 const start=new Date(2027,0,6);
 let day=(()=>{const n=Math.round((today()-start)/864e5);return n>=0&&n<5?n:0})();
-rate=ls.get("mt-rate",900);let rateAuto=ls.get("mt-rateAuto",true),FX=ls.get("mt-fx",null);if(rateAuto&&FX)rate=FX.r;
-document.getElementById("rate").value=rate;
 {const n=Math.round((start-today())/864e5);document.getElementById("dday").innerHTML=n>0?"D-"+n:n>-5?(1-n)+"일차<small>여행 중</small>":"다녀왔어요"}
 const STEPS=DAYS.flatMap((d,i)=>d.steps.map((x,j)=>({id:"d"+i+"s"+j,day:i,ord:j,kind:x[0],title:x[1],note:x[2],maps:x[3].map(m=>m[0]+" : "+m[1]).join("\n")})));
 const dayInfo=i=>{const o=S.plan["day"+i]||{};return {...DAYS[i],...o,tips:Array.isArray(o.tips)?o.tips:DAYS[i].tips}};
@@ -757,7 +724,7 @@ const UWA=[{"t": "마쓰야마 → 우치코", "m": "약 25분", "fare": "1,610�
 function renderUwa(){const el=document.getElementById("uwa");if(!el)return;const now=new Date(),isDay=now.getFullYear()===2027&&now.getMonth()===0&&now.getDate()===7,hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
  el.innerHTML=UWA.map((l,k)=>{const nx=isDay?l.tr.findIndex(r=>r[0]>=hm):-1;return '<h3 class="ish">'+"①②③"[k]+' '+l.t+' <small>'+l.m+' · 자유석 '+l.fare+'</small></h3><div class="uwag">'+l.tr.map((r,i)=>'<span class="'+(isDay&&r[0]<hm?"past":"")+(i===nx?" nx":"")+'"><b>'+r[0]+'</b><em>→</em>'+r[1]+'<i>'+r[2]+'호</i></span>').join("")+'</div><a class="uwal" href="'+l.u+'" target="_blank" rel="noopener">에키탄에서 보기 ›</a>'}).join("")}
 renderUwa();setInterval(renderUwa,60000);
-function sheetClose(){["pform","fform","eform","flform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true;document.body.style.overflow=""}
+function sheetClose(){["pform","fform","flform"].forEach(k=>document.getElementById(k).hidden=true);document.getElementById("scrim").hidden=true;document.body.style.overflow=""}
 function sheetOpen(id){sheetClose();document.getElementById("scrim").hidden=false;document.body.style.overflow="hidden";const f=document.getElementById(id);f.hidden=false;f.scrollTop=0}
 function openP(s,d){pId=s?s.id:null;const g=k=>document.getElementById(k);g("pTitle").textContent=s?"일정 항목 수정":"일정 항목 추가";g("pDay").value=s?s.day:(d??0);g("pTime").value=s?s.time||"":"";g("pKind").value=s?s.kind||"":"관광";g("pText").value=s?s.title:"";g("pNote").value=s?s.note||"":"";g("pMaps").value=s?s.maps||"":"";g("pDel").hidden=!s;sheetOpen("pform")}
 const plain=s=>({day:+s.day,ord:+s.ord||0,time:s.time||"",kind:s.kind,title:s.title,note:s.note||"",maps:s.maps||""});
@@ -783,18 +750,8 @@ function renderFood(){const el=document.getElementById("foodList");if(!el)return
  if(fopen&&src!==fMapSrc){box.querySelector("iframe").src=src;fMapSrc=src}}
 let fEdit=null;
 function openF(f,d){fEdit=f?f.id:null;const g=k=>document.getElementById(k);g("fTitle").textContent=f?"식당 수정":"식당 추가";g("fDay").value=f?(hasDay(f)?String(+f.day):""):(d!=null?String(d):"");g("fMeal").value=f?(f.meal||"미정"):(d!=null?"점심":"미정");g("fName").value=f?f.name:"";g("fNote").value=f?f.note||"":"";g("fMap").value=f?f.map||"":"";g("fDel").hidden=!f;document.querySelectorAll("#fOff button").forEach(b=>b.setAttribute("aria-pressed",!!(f&&(f.off||"").includes(b.dataset.w))));g("fArea2").value=f&&AREAS.includes(f.area)?f.area:"";g("fHrs").value=f?f.hrs||"":"";sheetOpen("fform")}
-const won=y=>Math.round(y*rate/100).toLocaleString("ko-KR")+"원";
-function renderMoney(){
- const ex=[...S.exp].sort((a,b)=>(b.at||0)-(a.at||0));
- const tot=ex.reduce((s,e)=>s+(+e.amt||0),0);
- document.getElementById("tot").textContent=yen(tot);
- document.getElementById("totK").textContent="약 "+won(tot);
- const cats={};ex.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+(+e.amt||0));
- const cm=Math.max(1,...Object.values(cats));document.getElementById("catBars").innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(c=>'<b>'+esc(c[0])+'</b><div class="bar"><i style="width:'+(c[1]/cm*100)+'%"></i></div><span class="money">'+yen(c[1])+'</span>').join("");
- document.getElementById("elist").innerHTML=ex.length?ex.map(e=>'<li><div><div style="font-weight:700">'+esc(e.desc)+'</div><div class="m">'+esc(e.cat)+'</div></div><div style="text-align:right"><div class="money" style="font-weight:800">'+yen(+e.amt||0)+'</div><div class="m money">'+won(+e.amt||0)+'</div></div><div class="ed" style="margin:0;flex-direction:column"><button class="btn ghost" data-eed="'+esc(e.id)+'">수정</button><button class="btn ghost" data-del="'+esc(e.id)+'">삭제</button></div></li>').join(""):'<li class="empty">첫 지출을 추가해 보세요. 쓴 돈이 모두 합산돼요.</li>';
-}
-function renderAll(){renderInfo();renderPlan();renderFood();renderMoney();}
-const stat=t=>document.getElementById("dbStat").textContent=t;
+function renderAll(){renderInfo();renderPlan();renderFood();}
+const stat=t=>{const el=document.getElementById("dbStat");if(el)el.textContent=t};
 async function put(col,key,val){
  if(db){try{if(val===null)await db.doc(col+"/"+key).delete();else await db.doc(col+"/"+key).set(val);return}catch(e){stat("공유 저장 권한이 없어 이 기기에만 저장했어요.");db=null}}
  if(col==="exp"){S.exp=S.exp.filter(e=>e.id!==key);if(val)S.exp.push(val);ls.set("mt-exp",S.exp)}
@@ -803,35 +760,18 @@ async function put(col,key,val){
  if(col==="food"){S.food[key]=val;ls.set("mt-food",S.food)}
  if(col==="plan"){S.plan[key]=val;ls.set("mt-plan",S.plan)}
  if(["flt","cpn","gift"].includes(col)){S[col][key]=val;ls.set("mt-"+col,S[col])}
- renderMoney();renderFood();renderInfo();renderPlan();
+ renderFood();renderInfo();renderPlan();
 }
 S.exp=ls.get("mt-exp",[]);S.chk=Object.fromEntries(Object.entries(ls.get("mt-chk",{})).map(([k,v])=>[k,Array.isArray(v)?v.length>0:!!v]));S.food=ls.get("mt-food",{});S.plan=ls.get("mt-plan",{});S.flt=ls.get("mt-flt",{});S.cpn=ls.get("mt-cpn",{});S.gift=ls.get("mt-gift",{});S.items=ls.get("mt-items",[]);
-function tab(t){if(t==="wx")t="info";if(!["plan","food","money","info"].includes(t))t="plan";document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t);if(t==="food")renderFood()}
+function tab(t){if(t==="wx")t="info";if(!["plan","food","info"].includes(t))t="plan";document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t);if(t==="food")renderFood()}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){location.hash=b.dataset.t;tab(b.dataset.t)}};
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));
-function fxLabel(){const el=document.getElementById("fxStat");if(rateAuto){el.textContent=FX?"실시간 환율 ("+new Date(FX.t*1000).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" 기준)":"환율 불러오는 중";}else{el.innerHTML='직접 입력 중 · <button type="button" class="btn ghost" id="fxAuto" style="min-height:32px;padding:2px 10px">자동으로</button>';document.getElementById("fxAuto").onclick=()=>{rateAuto=true;ls.set("mt-rateAuto",true);if(FX){rate=FX.r;document.getElementById("rate").value=rate}fxLabel();renderMoney();loadFx()}}}
-async function loadFx(){try{let ok=false,r=await fetch("https://open.er-api.com/v6/latest/JPY"),j;if(r.ok){j=await r.json();if(j.rates&&j.rates.KRW)FX={r:Math.round(j.rates.KRW*1000)/10,t:j.time_last_update_unix};ok=true}
- if(!ok){r=await fetch("https://api.frankfurter.app/latest?from=JPY&to=KRW");if(r.ok){j=await r.json();FX={r:Math.round(j.rates.KRW*1000)/10,t:Date.parse(j.date)/1000}}}
- if(FX){ls.set("mt-fx",FX);if(rateAuto){rate=FX.r;document.getElementById("rate").value=rate;renderMoney()}}}catch(e){}fxLabel()}
-document.getElementById("rate").oninput=e=>{rate=+e.target.value||900;rateAuto=false;ls.set("mt-rateAuto",false);ls.set("mt-rate",rate);fxLabel();renderMoney()};
-document.getElementById("copyExp").onclick=async e=>{const ex=[...S.exp].sort((a,b)=>(a.at||0)-(b.at||0));const tot=ex.reduce((s,x)=>s+(+x.amt||0),0);const txt="마쓰야마 여행 지출 (100엔="+rate+"원)\n"+ex.map(x=>new Date(x.at||0).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+x.cat+" "+x.desc+" "+yen(+x.amt||0)+" ("+won(+x.amt||0)+")").join("\n")+"\n합계 "+yen(tot)+" (약 "+won(tot)+")";
- try{await navigator.clipboard.writeText(txt);e.target.textContent="복사했어요"}catch(err){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");e.target.textContent="복사했어요"}catch(x){}t.remove()}setTimeout(()=>e.target.textContent="지출 내역 복사하기",2000)};
-let eEdit=null,undoT=0;
-const eReset=()=>{sheetClose();eEdit=null;document.getElementById("eTitle").textContent="지출 추가";document.getElementById("eSave").textContent="추가";document.getElementById("eCancel").hidden=true;document.getElementById("eDesc").value="";document.getElementById("eAmt").value=""};
-document.getElementById("eCancel").onclick=eReset;
-document.getElementById("eNew").onclick=()=>{eReset();sheetOpen("eform");document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").focus()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")sheetClose()});
 addEventListener("hashchange",sheetClose);
 for(const form of document.querySelectorAll(".sheet"))document.body.append(form);
-document.getElementById("eform").onsubmit=e=>{e.preventDefault();const amt=+document.getElementById("eAmt").value,desc=document.getElementById("eDesc").value.trim();
- if(!(amt>0)||!desc)return;const old=eEdit&&S.exp.find(x=>x.id===eEdit);
- const x={id:old?old.id:id(),desc,amt,cat:document.getElementById("eCat").value,at:old?old.at||Date.now():Date.now()};put("exp",x.id,x);
- stat((old?"수정했어요: ":"추가했어요: ")+desc+" "+yen(amt));eReset()};
+let undoT=0;
 const toast=document.getElementById("toast");
 function undo(msg,fn){toast.querySelector("span").textContent=msg;toast.hidden=false;toast.querySelector("button").onclick=()=>{fn();toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,8000)}
-document.getElementById("elist").onclick=e=>{const ed=e.target.closest("[data-eed]");if(ed){const x=S.exp.find(v=>v.id===ed.dataset.eed);if(!x)return;eEdit=x.id;document.getElementById("eTitle").textContent="지출 수정";document.getElementById("eSave").textContent="수정 저장";document.getElementById("eCancel").hidden=false;document.getElementById("eDesc").value=x.desc;document.getElementById("eAmt").value=x.amt;document.getElementById("eCat").value=x.cat;sheetOpen("eform");document.getElementById("eAmt").focus();return}
- const b=e.target.closest("[data-del]");if(!b)return;const x=S.exp.find(v=>v.id===b.dataset.del);if(!x)return;if(eEdit===x.id)eReset();put("exp",x.id,null);
- toast.querySelector("span").textContent="삭제했어요: "+x.desc+" "+yen(+x.amt||0);toast.hidden=false;toast.querySelector("button").onclick=()=>{put("exp",x.id,{...x});toast.hidden=true};clearTimeout(undoT);undoT=setTimeout(()=>toast.hidden=true,7000)};
 document.getElementById("fDay").innerHTML='<option value="">날짜 미정</option>'+DAYS.map((d,i)=>'<option value="'+i+'">'+(i+1)+'일차 ('+d.d+')</option>').join("");
 document.getElementById("fCancel").onclick=sheetClose;document.getElementById("scrim").onclick=sheetClose;
 document.getElementById("fform").onsubmit=e=>{e.preventDefault();const g=k=>document.getElementById(k).value.trim();if(!g("fName"))return;const v={day:g("fDay")===""?null:+g("fDay"),meal:g("fMeal"),name:g("fName"),note:g("fNote"),map:g("fMap"),off:[...document.querySelectorAll("#fOff [aria-pressed=true]")].map(b=>b.dataset.w).join(""),area:g("fArea2")||null,hrs:g("fHrs")};put("food",fEdit||"u"+id(),v);sheetClose()};
@@ -936,7 +876,7 @@ addEventListener("hashchange",adminHash);
 try{localStorage.removeItem("mt-bk")}catch(e){}
 setTimeout(()=>{autoBk();renderBk()},8000);setInterval(autoBk,10*60*1000);
 try{localStorage.removeItem("mt-theme")}catch(e){}
-renderAll();loadWx();loadFx();fxLabel();if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+renderAll();loadWx();if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(loadWx,15*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
 tab(location.hash.slice(1));adminHash();renderBk();
 stat("이 기기에 저장 중");
@@ -944,7 +884,7 @@ stat("이 기기에 저장 중");
  firebase.initializeApp({apiKey:"AIzaSyDKeGpfNYvX8x2RV6uVRNP-fcqtovKL2Ek",authDomain:"matsuyama-trip-cc3a0.firebaseapp.com",projectId:"matsuyama-trip-cc3a0",storageBucket:"matsuyama-trip-cc3a0.firebasestorage.app",messagingSenderId:"404790488927",appId:"1:404790488927:web:685488a35d642dbcccd0ea"});
  db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
  stat("가족과 공유 중: 추가한 내용이 모두에게 바로 보여요.");
- const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs);synced.add(col);renderMoney();renderFood();renderPlan()},e=>stat("공유 데이터를 불러오지 못했어요: "+(e&&e.code||"오류")));
+ const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs);synced.add(col);renderFood();renderPlan()},e=>stat("공유 데이터를 불러오지 못했어요: "+(e&&e.code||"오류")));
  sub("exp",ds=>S.exp=ds.map(d=>({...d.data(),id:d.id})));
  sub("chk",ds=>{S.chk={};ds.forEach(d=>{const v=d.data();S.chk[d.id]=v.done!=null?!!v.done:(v.by||[]).length>0})});
  sub("food",ds=>{
